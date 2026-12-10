@@ -1,0 +1,42 @@
+.ac-sidebar {
+  width: 224px;
+  background-color: var(--ac-bg-sidebar);
+  border-color: var(--ac-border-subtle);
+}
+
+.ac-nav-heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ac-text-muted);
+}
+
+.ac-nav-link {
+  min-height: 34px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--ac-text-secondary);
+  font-size: 13px;
+  font-weight: 450;
+  text-decoration: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.ac-nav-link:hover {
+  background-color: var(--ac-bg-hover);
+  color: var(--ac-text-primary);
+}
+
+.ac-nav-active {
+  background-color: var(--ac-bg-hover);
+  color: var(--ac-text-primary);
+  font-weight: 600;
+}

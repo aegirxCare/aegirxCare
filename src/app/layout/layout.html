@@ -1,0 +1,259 @@
+<div class="min-h-screen flex">
+  <!-- Skip Link -->
+  <a
+    href="#main-workspace"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 ac-btn ac-btn-primary"
+  >
+    Skip to main workspace
+  </a>
+
+  <!-- MACOS-STYLE QUIET SIDEBAR -->
+  @if (!state.sidebarCollapsed()) {
+    <aside
+      class="ac-sidebar shrink-0 border-r flex-col justify-between px-3 py-4 hidden md:flex"
+      aria-label="Main navigation"
+    >
+      <div class="space-y-6">
+        <!-- Restrained Wordmark -->
+        <a
+          routerLink="/dpi"
+          class="block px-2.5 no-underline"
+          style="color: var(--ac-text-primary);"
+        >
+          <div class="text-sm font-semibold tracking-tight">AegirxCare</div>
+          <div class="text-xs mt-0.5" style="color: var(--ac-text-muted);">
+            CHU Saint-Léon · Cardiology
+          </div>
+        </a>
+
+        <!-- Navigation Groups (Typography-first, zero icon clutter) -->
+        <nav class="space-y-5">
+          <div>
+            <div class="ac-nav-heading px-2.5 pb-1.5">Clinical</div>
+            <div class="space-y-0.5">
+              <a routerLink="/dpi" routerLinkActive="ac-nav-active" class="ac-nav-link">
+                <span>Patient Chart</span>
+              </a>
+
+              <a routerLink="/mar" routerLinkActive="ac-nav-active" class="ac-nav-link">
+                <span>Care Plan · MAR</span>
+                @if (state.overdueMarCount() > 0) {
+                  <span class="ml-auto ac-mono text-xs" style="color: var(--ac-semantic-error);">
+                    {{ state.overdueMarCount() }}
+                  </span>
+                }
+              </a>
+
+              <a routerLink="/pui" routerLinkActive="ac-nav-active" class="ac-nav-link">
+                <span>Pharmacy · PUI</span>
+                @if (state.pendingPuiCount() > 0) {
+                  <span class="ml-auto ac-mono text-xs" style="color: var(--ac-text-muted);">
+                    {{ state.pendingPuiCount() }}
+                  </span>
+                }
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <div class="ac-nav-heading px-2.5 pb-1.5">Operations</div>
+            <div class="space-y-0.5">
+              <a routerLink="/gmao" routerLinkActive="ac-nav-active" class="ac-nav-link">
+                <span>Maintenance · GMAO</span>
+                @if (state.gmaoFaultCount() > 0) {
+                  <span class="ml-auto ac-mono text-xs" style="color: var(--ac-text-muted);">
+                    {{ state.gmaoFaultCount() }}
+                  </span>
+                }
+              </a>
+
+              <a routerLink="/qualite" routerLinkActive="ac-nav-active" class="ac-nav-link">
+                <span>Quality &amp; Audit</span>
+              </a>
+
+              <button
+                type="button"
+                class="ac-nav-link opacity-60"
+                (click)="state.showToast('HR Shift Scheduling — Read-only for Physician role.', 'info')"
+              >
+                <span>Human Resources</span>
+              </button>
+
+              <button
+                type="button"
+                class="ac-nav-link opacity-60"
+                (click)="state.showToast('Finances & Purchasing — Administrative role required.', 'info')"
+              >
+                <span>Finances</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Quiet Footer Preferences (Density + HDS status) -->
+      <div class="pt-4 border-t space-y-3 px-2" style="border-color: var(--ac-border-hairline);">
+        <div class="flex items-center justify-between text-xs" style="color: var(--ac-text-muted);">
+          <span>Density</span>
+          <div class="flex items-center gap-1.5">
+            @for (opt of densityOptions; track opt.id) {
+              <button
+                type="button"
+                class="cursor-pointer transition-colors"
+                [style.color]="
+                  state.density() === opt.id ? 'var(--ac-text-primary)' : 'var(--ac-text-muted)'
+                "
+                [class.font-semibold]="state.density() === opt.id"
+                (click)="state.setDensity(opt.id)"
+              >
+                {{ opt.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-[11px]" style="color: var(--ac-text-muted);">
+          <span
+            class="w-1.5 h-1.5 rounded-full"
+            style="background-color: var(--ac-semantic-success);"
+            aria-hidden="true"
+          ></span>
+          <span>HDS · FHIR connected</span>
+        </div>
+      </div>
+    </aside>
+  }
+
+  <!-- MAIN COLUMN -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- MINIMAL FROSTED TOP BAR (48px) -->
+    <header
+      class="sticky top-0 z-30 h-12 ac-glass border-b px-4 md:px-6 flex items-center justify-between gap-4"
+      style="border-color: var(--ac-border-subtle);"
+    >
+      <!-- Left: Sidebar Toggle + Clean Patient Switcher (clinical views) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          class="ac-btn ac-btn-ghost px-1.5 hidden md:inline-flex"
+          aria-label="Toggle sidebar"
+          title="Toggle sidebar"
+          (click)="state.toggleSidebar()"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="9" y1="4" x2="9" y2="20" />
+          </svg>
+        </button>
+
+        @if (showPatientBanner()) {
+          <div
+            class="inline-flex items-center rounded-lg p-0.5 border text-xs"
+            style="background-color: var(--ac-bg-canvas); border-color: var(--ac-border-hairline);"
+            role="tablist"
+            aria-label="Open patient records"
+          >
+            @for (patient of state.openPatients(); track patient.id; let idx = $index) {
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="idx === state.activePatientIndex()"
+                class="px-2.5 py-1 rounded-md cursor-pointer whitespace-nowrap transition-colors"
+                [class.font-medium]="idx === state.activePatientIndex()"
+                [style.background-color]="
+                  idx === state.activePatientIndex() ? 'var(--ac-bg-surface)' : 'transparent'
+                "
+                [style.color]="
+                  idx === state.activePatientIndex()
+                    ? 'var(--ac-text-primary)'
+                    : 'var(--ac-text-muted)'
+                "
+                (click)="state.switchPatient(idx)"
+              >
+                {{ patient.usedName ?? patient.birthName }}, {{ patient.firstName }}
+              </button>
+            }
+          </div>
+        } @else {
+          <span class="text-xs font-medium" style="color: var(--ac-text-muted);">
+            CHU Saint-Léon · Operations
+          </span>
+        }
+      </div>
+
+      <!-- Right: Minimal Utilities -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          class="ac-input flex items-center justify-between gap-4 w-40 md:w-56 text-xs cursor-pointer"
+          style="color: var(--ac-text-muted);"
+          (click)="state.commandPaletteOpen.set(true)"
+        >
+          <span class="truncate">Search…</span>
+          <kbd class="ac-mono text-[11px]" style="color: var(--ac-text-muted);">⌘K</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="ac-btn ac-btn-ghost px-2.5 text-xs"
+          (click)="state.toggleTheme()"
+        >
+          {{ state.theme() === 'aegirx-dark' ? 'Light' : 'Dark' }}
+        </button>
+
+        <button
+          type="button"
+          class="ac-btn ac-btn-ghost px-2.5 text-xs"
+          title="Privacy lock (Ctrl+Shift+L)"
+          (click)="state.lockWorkstation()"
+        >
+          Lock
+        </button>
+
+        <span
+          class="hidden lg:inline pl-2 ml-1 border-l text-xs"
+          style="border-color: var(--ac-border-subtle); color: var(--ac-text-secondary);"
+        >
+          Dr. C. Moreau
+        </span>
+      </div>
+    </header>
+
+    <!-- Tablet Portrait Module Switcher -->
+    <div
+      class="flex md:hidden items-center justify-between gap-2 px-4 py-2 border-b"
+      style="background-color: var(--ac-bg-surface); border-color: var(--ac-border-subtle);"
+    >
+      <label for="tablet-nav" class="text-xs" style="color: var(--ac-text-muted);">Module</label>
+      <select
+        id="tablet-nav"
+        class="ac-input text-xs flex-1"
+        [value]="currentUrl()"
+        (change)="onMobileNav($event)"
+      >
+        <option value="/dpi">Patient Chart (DPI)</option>
+        <option value="/mar">Care Plan (MAR)</option>
+        <option value="/pui">Pharmacy (PUI)</option>
+        <option value="/gmao">Maintenance (GMAO)</option>
+        <option value="/qualite">Quality &amp; Audit</option>
+      </select>
+    </div>
+
+    <!-- Single-Layer Sticky Patient Identity Banner -->
+    @if (showPatientBanner()) {
+      <app-patient-banner />
+    }
+
+    <!-- Breathable Main Workspace -->
+    <main id="main-workspace" class="flex-1 px-5 md:px-8 py-6 min-w-0">
+      <div class="max-w-5xl mx-auto">
+        <ng-content />
+      </div>
+    </main>
+  </div>
+
+  <!-- Global Overlays -->
+  <app-command-palette />
+  <app-privacy-lock />
+  <app-toast-container />
+</div>
