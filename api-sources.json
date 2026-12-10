@@ -1,0 +1,40 @@
+{
+  "outputDir": "src/app/core/api",
+  "services": [
+    {
+      "name": "achats",
+      "className": "AchatsApiService",
+      "spec": "../aegirxCare-achats/openapi.json"
+    },
+    {
+      "name": "finances",
+      "className": "FinancesApiService",
+      "spec": "../aegirxCare-finances/openapi.json"
+    },
+    {
+      "name": "gmao",
+      "className": "GmaoApiService",
+      "spec": "../aegirxCare-gmao/openapi.json"
+    },
+    {
+      "name": "logistique",
+      "className": "LogistiqueApiService",
+      "spec": "../aegirxCare-logistique/openapi.json"
+    },
+    {
+      "name": "pui",
+      "className": "PuiApiService",
+      "spec": "../aegirxCare-pui/openapi.json"
+    },
+    {
+      "name": "qualite",
+      "className": "QualiteApiService",
+      "spec": "../aegirxCare-qualite/openapi.json"
+    },
+    {
+      "name": "rh",
+      "className": "RhApiService",
+      "spec": "../aegirxCare-rh/openapi.json"
+    }
+  ]
+}
