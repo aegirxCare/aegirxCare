@@ -23,6 +23,6 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('AegirxCare');
-    expect(compiled.querySelector('section[aria-label="Patient Identity Banner"]')).toBeTruthy();
+    expect(compiled.querySelector('section[aria-label="Bandeau d’identité patient"]')).toBeTruthy();
   });
 });

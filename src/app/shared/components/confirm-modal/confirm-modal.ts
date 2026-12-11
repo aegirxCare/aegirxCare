@@ -5,42 +5,42 @@ import { Component, input, output } from '@angular/core';
   template: `
     @if (open()) {
       <div
-        class="fixed inset-0 z-50 flex items-center justify-center p-4"
-        style="background: rgba(20, 20, 22, 0.42); backdrop-filter: blur(4px);"
+        class="modal modal-open"
         [attr.role]="blocking() ? 'alertdialog' : 'dialog'"
         aria-modal="true"
         [attr.aria-label]="title()"
         (click)="onBackdropClick()"
       >
         <div
-          class="w-full max-w-md rounded-xl overflow-hidden border"
-          style="
-            background-color: var(--ac-bg-surface);
-            border-color: var(--ac-border-subtle);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
-          "
+          class="modal-box max-w-md p-0 overflow-hidden bg-base-100 border border-base-300 shadow-2xl"
           (click)="$event.stopPropagation()"
         >
-          <div class="px-6 pt-5 pb-2">
-            @if (variant() === 'hardstop') {
-              <div
-                class="text-[11px] uppercase tracking-wider font-semibold mb-1"
-                style="color: var(--ac-semantic-allergy);"
+          <div class="px-5 py-3.5 border-b border-base-300 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              @if (variant() === 'hardstop') {
+                <div class="text-[11px] uppercase tracking-wider font-semibold mb-1 text-base-content/60">
+                  Blocage de sécurité clinique — Niveau 1
+                </div>
+              }
+              <h3 class="font-semibold text-base leading-snug text-base-content">{{ title() }}</h3>
+            </div>
+            @if (!blocking()) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs btn-square"
+                aria-label="Fermer la fenêtre"
+                (click)="dismissed.emit()"
               >
-                Tier 1 Clinical Safety Block
-              </div>
+                ✕
+              </button>
             }
-            <h3 class="font-semibold text-[15px] tracking-tight">{{ title() }}</h3>
           </div>
 
-          <div class="px-6 py-3 space-y-3 text-sm">
+          <div class="px-5 py-4 space-y-3 text-sm">
             <ng-content />
           </div>
 
-          <div
-            class="px-6 py-3.5 border-t flex flex-wrap items-center justify-end gap-2"
-            style="background-color: var(--ac-bg-subtle); border-color: var(--ac-border-hairline);"
-          >
+          <div class="px-5 py-3 bg-base-200 border-t border-base-300 flex flex-wrap items-center justify-end gap-2">
             <ng-content select="[modal-footer]" />
           </div>
         </div>

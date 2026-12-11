@@ -1,31 +1,43 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dpi', pathMatch: 'full' },
+  { path: '', redirectTo: 'pui', pathMatch: 'full' },
   {
-    path: 'dpi',
-    title: 'AegirxCare — Patient Chart (DPI)',
-    loadComponent: () => import('./features/dpi/dpi-page').then((m) => m.DpiPage),
+    path: 'logistique',
+    title: 'AegirxCare — Logistique',
+    loadComponent: () =>
+      import('./features/logistique/logistique.component').then((m) => m.Logistique),
   },
   {
-    path: 'mar',
-    title: 'AegirxCare — Bedside Care Timeline (MAR)',
-    loadComponent: () => import('./features/mar/mar-page').then((m) => m.MarPage),
+    path: 'finance',
+    title: 'AegirxCare — Finance',
+    loadComponent: () =>
+      import('./features/finance/finance.component').then((m) => m.Finance),
   },
   {
     path: 'pui',
-    title: 'AegirxCare — Hospital Pharmacy (PUI)',
-    loadComponent: () => import('./features/pui/pui-page').then((m) => m.PuiPage),
+    title: 'AegirxCare — Pharmacie Hospitalière (PUI)',
+    loadComponent: () => import('./features/pui/pui.component').then((m) => m.Pui),
   },
   {
     path: 'gmao',
-    title: 'AegirxCare — Biomedical Maintenance (GMAO)',
-    loadComponent: () => import('./features/gmao/gmao-page').then((m) => m.GmaoPage),
+    title: 'AegirxCare — Maintenance Biomédicale (GMAO)',
+    loadComponent: () => import('./features/gmao/gmao.component').then((m) => m.Gmao),
   },
   {
     path: 'qualite',
-    title: 'AegirxCare — Quality & HDS Audit Trail',
-    loadComponent: () => import('./features/qualite/qualite-page').then((m) => m.QualitePage),
+    title: 'AegirxCare — Qualité & Journal d’Audit HDS',
+    loadComponent: () => import('./features/qualite/qualite.component').then((m) => m.Qualite),
   },
-  { path: '**', redirectTo: 'dpi' },
+  {
+    path: 'rh',
+    title: 'AegirxCare — Ressources Humaines',
+    loadComponent: () => import('./features/rh/rh.component').then((m) => m.Rh),
+  },
+  {
+    path: 'achats',
+    title: 'AegirxCare — Finances & Achats',
+    loadComponent: () => import('./features/achats/achats.component').then((m) => m.Achats),
+  },
+  { path: '**', redirectTo: 'pui' },
 ];

@@ -4,34 +4,41 @@ import { Component, input, output } from '@angular/core';
   selector: 'app-cds-alert-banner',
   template: `
     <div
-      class="rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-      [style.background-color]="
-        tier() === 2 ? 'var(--ac-semantic-warning-soft)' : 'var(--ac-semantic-info-soft)'
-      "
-      [style.border]="
-        tier() === 2
-          ? '1px solid var(--ac-semantic-warning-border)'
-          : '1px solid var(--ac-border-subtle)'
-      "
+      class="alert bg-base-100 border border-base-300 rounded flex flex-wrap items-start justify-between gap-3 py-3 px-4"
       role="region"
-      [attr.aria-label]="'Tier ' + tier() + ' Clinical Alert'"
+      [attr.aria-label]="'Alerte clinique de niveau ' + tier()"
     >
-      <div class="text-xs leading-relaxed min-w-0 flex-1">
-        <span
-          class="font-semibold mr-2"
-          [style.color]="tier() === 2 ? 'var(--ac-semantic-warning)' : 'var(--ac-semantic-info)'"
+      <div class="flex items-start gap-2.5 min-w-0 flex-1">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          class="shrink-0 mt-0.5 text-base-content/70"
+          aria-hidden="true"
         >
-          {{ title() }}
-        </span>
-        <span style="color: var(--ac-text-secondary);">{{ description() }}</span>
+          @if (tier() === 2) {
+            <path d="M8 2L14.5 13.5H1.5L8 2Z" stroke-linejoin="round" />
+            <path d="M8 6.2V9.3M8 11.4V11.6" stroke-linecap="round" />
+          } @else {
+            <circle cx="8" cy="8" r="6" />
+            <path d="M8 7.2V11M8 5V5.2" stroke-linecap="round" />
+          }
+        </svg>
+
+        <div class="text-[13px] leading-snug min-w-0">
+          <div class="font-semibold text-base-content">{{ title() }}</div>
+          <p class="mt-0.5 text-base-content/70">{{ description() }}</p>
+        </div>
       </div>
 
-      <div class="flex items-center gap-3 shrink-0 text-xs">
+      <div class="flex items-center gap-2 shrink-0">
         @if (secondaryLabel()) {
           <button
             type="button"
-            class="font-medium cursor-pointer hover:underline"
-            style="color: var(--ac-text-secondary);"
+            class="btn btn-outline border-base-300 btn-xs h-7 px-2.5"
             (click)="secondaryAction.emit()"
           >
             {{ secondaryLabel() }}
@@ -40,8 +47,7 @@ import { Component, input, output } from '@angular/core';
         @if (primaryLabel()) {
           <button
             type="button"
-            class="font-semibold cursor-pointer hover:underline"
-            [style.color]="tier() === 2 ? 'var(--ac-semantic-warning)' : 'var(--ac-brand-primary)'"
+            class="btn btn-neutral btn-xs h-7 px-2.5"
             (click)="primaryAction.emit()"
           >
             {{ primaryLabel() }}

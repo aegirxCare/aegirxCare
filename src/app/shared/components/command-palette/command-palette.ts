@@ -13,69 +13,69 @@ interface CommandItem {
   template: `
     @if (state.commandPaletteOpen()) {
       <div
-        class="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4"
-        style="background: rgba(15, 23, 42, 0.52);"
+        class="modal modal-open items-start pt-16"
         role="dialog"
         aria-modal="true"
-        aria-label="Global Command Search"
+        aria-label="Recherche globale"
         (click)="close()"
       >
         <div
-          class="w-full max-w-lg rounded-xl overflow-hidden shadow-2xl border"
-          style="background-color: var(--ac-bg-surface); border-color: var(--ac-border-subtle);"
+          class="modal-box max-w-xl p-0 overflow-hidden bg-base-100 border border-base-300 shadow-2xl"
           (click)="$event.stopPropagation()"
         >
-          <div
-            class="p-3 border-b flex items-center gap-2"
-            style="border-color: var(--ac-border-subtle);"
-          >
+          <div class="px-3.5 py-2.5 bg-base-200 border-b border-base-300 flex items-center gap-2.5">
             <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
-              style="color: var(--ac-text-muted);"
+              stroke-width="1.6"
+              class="text-base-content/50 shrink-0"
               aria-hidden="true"
             >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
+              <circle cx="7" cy="7" r="4.8" />
+              <path d="M10.8 10.8L14 14" stroke-linecap="round" />
             </svg>
             <input
               type="text"
-              class="w-full bg-transparent outline-none text-sm"
-              placeholder="Jump to module, patient IPP, or workstation action…"
+              class="w-full bg-transparent outline-none text-sm text-base-content placeholder:text-base-content/50"
+              placeholder="Rechercher un patient (IPP), un module ou une action…"
               [value]="query()"
               (input)="onSearch($event)"
               autofocus
             />
-            <button
-              type="button"
-              class="text-xs px-1.5 py-0.5 rounded border cursor-pointer"
-              style="border-color: var(--ac-border-subtle); color: var(--ac-text-muted);"
-              (click)="close()"
-            >
-              Esc
+            <button type="button" class="kbd kbd-xs font-mono cursor-pointer" (click)="close()">
+              Échap
             </button>
           </div>
 
-          <div class="p-2 max-h-72 overflow-y-auto space-y-1 text-xs">
+          <ul class="menu menu-sm w-full p-1.5 max-h-80 overflow-y-auto gap-0.5">
             @for (item of filteredItems(); track item.label) {
-              <button
-                type="button"
-                class="w-full flex items-center justify-between px-3 py-2 rounded-md text-left cursor-pointer hover:opacity-95"
-                style="color: var(--ac-text-primary);"
-                (click)="run(item)"
-              >
-                <span class="font-medium">{{ item.label }}</span>
-                <span class="text-xs" style="color: var(--ac-text-muted);">{{ item.category }}</span>
-              </button>
+              <li>
+                <button
+                  type="button"
+                  class="flex items-center justify-between gap-3 py-2 text-[13px] rounded"
+                  (click)="run(item)"
+                >
+                  <span class="font-medium truncate">{{ item.label }}</span>
+                  <span class="badge badge-sm badge-ghost shrink-0">{{ item.category }}</span>
+                </button>
+              </li>
             } @empty {
-              <div class="p-4 text-center" style="color: var(--ac-text-muted);">
-                No matching patients, modules, or commands.
-              </div>
+              <li class="p-6 text-center text-xs text-base-content/60 pointer-events-none">
+                Aucun patient, module ou commande correspondant.
+              </li>
             }
+          </ul>
+
+          <div class="px-3.5 py-2 bg-base-200 border-t border-base-300 flex items-center justify-between text-[11px] text-base-content/60">
+            <span>CHU Saint-Léon · Navigation globale</span>
+            <span class="flex items-center gap-1.5">
+              <kbd class="kbd kbd-xs font-mono">/</kbd>
+              <span>ou</span>
+              <kbd class="kbd kbd-xs font-mono">⌘K</kbd>
+            </span>
           </div>
         </div>
       </div>
@@ -88,48 +88,44 @@ export class CommandPalette {
   protected readonly query = signal<string>('');
 
   private readonly allItems = computed<CommandItem[]>(() => [
-    ...this.state.openPatients().map((pt, idx) => ({
-      label: `Patient: ${this.state.formatPatientName(pt)} (IPP ${pt.ipp})`,
-      category: 'DPI Record',
-      action: () => {
-        if (this.state.switchPatient(idx)) {
-          this.router.navigateByUrl('/dpi');
-        }
-      },
-    })),
     {
-      label: 'Patient Chart & Active Prescriptions (DPI)',
-      category: 'Clinical Care',
-      action: () => this.router.navigateByUrl('/dpi'),
-    },
-    {
-      label: '24-Hour Bedside Administration Timeline (MAR)',
-      category: 'Clinical Care',
-      action: () => this.router.navigateByUrl('/mar'),
-    },
-    {
-      label: 'Hospital Pharmacy Validation Queue (PUI)',
-      category: 'Clinical Care',
+      label: 'Pharmacie hospitalière (PUI)',
+      category: 'Clinique',
       action: () => this.router.navigateByUrl('/pui'),
     },
     {
-      label: 'Biomedical Maintenance & Assets (GMAO)',
-      category: 'Operations',
+      label: 'Logistique hospitalière',
+      category: 'Opérations',
+      action: () => this.router.navigateByUrl('/logistique'),
+    },
+    {
+      label: 'Maintenance biomédicale & Équipements (GMAO)',
+      category: 'Opérations',
       action: () => this.router.navigateByUrl('/gmao'),
     },
     {
-      label: 'Immutable HDS / GDPR Audit Trail (Qualité)',
-      category: 'Operations',
+      label: 'Journal d’audit immuable HDS / RGPD (Qualité)',
+      category: 'Opérations',
       action: () => this.router.navigateByUrl('/qualite'),
     },
     {
-      label: 'Toggle Daylight / Night-Shift Dark Mode',
-      category: 'Ergonomics',
+      label: 'Ressources humaines (RH)',
+      category: 'Opérations',
+      action: () => this.router.navigateByUrl('/rh'),
+    },
+    {
+      label: 'Finances & Achats',
+      category: 'Opérations',
+      action: () => this.router.navigateByUrl('/achats'),
+    },
+    {
+      label: 'Basculer entre mode clair et mode sombre de garde',
+      category: 'Ergonomie',
       action: () => this.state.toggleTheme(),
     },
     {
-      label: 'Instant HDS Workstation Privacy Lock',
-      category: 'Security',
+      label: 'Verrouillage instantané de confidentialité HDS',
+      category: 'Sécurité',
       action: () => this.state.lockWorkstation(),
     },
   ]);

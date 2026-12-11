@@ -1,26 +1,27 @@
 import { Component, computed, inject } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { UiStateService } from '../core/services/ui-state.service';
-import { DensityMode } from '../core/models/clinical.models';
 import { PatientBanner } from '../shared/components/patient-banner/patient-banner';
 import { CommandPalette } from '../shared/components/command-palette/command-palette';
 import { PrivacyLock } from '../shared/components/privacy-lock/privacy-lock';
 import { ToastContainer } from '../shared/components/toast-container/toast-container';
+import { Header } from './header/header.component';
+import { Sidebar } from './sidebar/sidebar.component';
 
 @Component({
   selector: 'app-layout',
   imports: [
-    RouterLink,
-    RouterLinkActive,
     PatientBanner,
     CommandPalette,
     PrivacyLock,
     ToastContainer,
+    Header,
+    Sidebar,
   ],
-  styleUrl: './layout.css',
-  templateUrl: './layout.html',
+  styleUrl: './layout.component.css',
+  templateUrl: './layout.component.html',
   host: {
     '(window:keydown)': 'onGlobalKeydown($event)',
   },
@@ -33,21 +34,32 @@ export class Layout {
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
-      startWith(this.router.url || '/dpi'),
+      startWith(this.router.url || '/pui'),
     ),
-    { initialValue: '/dpi' },
+    { initialValue: '/pui' },
   );
 
-  protected readonly showPatientBanner = computed(() => {
-    const url = this.currentUrl();
-    return url.startsWith('/dpi') || url.startsWith('/mar') || url === '/';
-  });
+  protected readonly showPatientBanner = computed(() => false);
 
-  protected readonly densityOptions: { id: DensityMode; label: string }[] = [
-    { id: 'compact', label: 'S' },
-    { id: 'standard', label: 'M' },
-    { id: 'touch', label: 'L' },
-  ];
+  protected readonly breadcrumb = computed(() => {
+    const url = this.currentUrl();
+    if (url.startsWith('/logistique')) {
+      return { section: 'Opérations', page: 'Logistique' };
+    }
+    if (url.startsWith('/gmao')) {
+      return { section: 'Opérations', page: 'Maintenance · GMAO' };
+    }
+    if (url.startsWith('/qualite')) {
+      return { section: 'Opérations', page: 'Qualité & Audit' };
+    }
+    if (url.startsWith('/rh')) {
+      return { section: 'Opérations', page: 'Ressources humaines' };
+    }
+    if (url.startsWith('/achats')) {
+      return { section: 'Opérations', page: 'Finances & Achats' };
+    }
+    return { section: 'Clinique', page: 'Pharmacie · PUI' };
+  });
 
   protected onMobileNav(event: Event): void {
     const target = (event.target as HTMLSelectElement).value;
@@ -55,9 +67,19 @@ export class Layout {
   }
 
   protected onGlobalKeydown(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    const isTyping =
+      target?.tagName === 'INPUT' ||
+      target?.tagName === 'TEXTAREA' ||
+      target?.tagName === 'SELECT' ||
+      target?.isContentEditable;
+
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       this.state.commandPaletteOpen.update((v) => !v);
+    } else if (!isTyping && event.key === '/' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      this.state.commandPaletteOpen.set(true);
     } else if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'l') {
       event.preventDefault();
       this.state.lockWorkstation();

@@ -1,0 +1,119 @@
+<aside
+  class="w-64 h-[calc(100vh-3rem)] sticky top-12 shrink-0 hidden md:flex flex-col justify-between bg-base-100 border-r border-base-300"
+  aria-label="Navigation principale"
+>
+  <div class="flex flex-col min-h-0 flex-1 overflow-y-auto">
+    <div class="h-12 px-3 flex items-center justify-between gap-1 shrink-0">
+      <a routerLink="/pui" class="flex items-center gap-2 no-underline min-w-0 text-base-content">
+        <span class="text-[15px] font-bold tracking-tight truncate">AegirxCare</span>
+      </a>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs btn-square text-base-content/70"
+        title="Action rapide / Recherche (⌘K)"
+        aria-label="Ouvrir le menu d’actions rapides"
+        (click)="state.commandPaletteOpen.set(true)"
+      >
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M8 3V13M3 8H13" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="px-2 py-1 flex-1">
+      <ul class="menu menu-sm w-full gap-2 p-0">
+        <li>
+          <h2 class="menu-title text-[11px] uppercase tracking-wider">Clinique</h2>
+          <ul>
+            <li>
+              <a routerLink="/pui" routerLinkActive="menu-active" class="gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M8 2L13.5 4.2V7.8C13.5 11.1 11.1 13.5 8 14.5C4.9 13.5 2.5 11.1 2.5 7.8V4.2L8 2Z" stroke-linejoin="round" />
+                  <path d="M5.8 8.2L7.3 9.7L10.5 6.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="truncate flex-1">Pharmacie · PUI</span>
+                @if (state.pendingPuiCount() > 0) {
+                  <span class="badge badge-xs badge-ghost font-mono">
+                    {{ state.pendingPuiCount() }}
+                  </span>
+                }
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li>
+          <h2 class="menu-title text-[11px] uppercase tracking-wider">Opérations</h2>
+          <ul>
+            <li>
+              <a routerLink="/logistique" routerLinkActive="menu-active" class="gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M2.5 5L8 2.5L13.5 5V11L8 13.5L2.5 11V5Z" stroke-linejoin="round" />
+                  <path d="M2.5 5L8 7.5L13.5 5M8 7.5V13.5" stroke-linejoin="round" />
+                </svg>
+                <span class="truncate">Logistique</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/gmao" routerLinkActive="menu-active" class="gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M10.8 2.8A3.3 3.3 0 0 0 6.5 7.2L2.8 10.9A1.4 1.4 0 0 0 4.8 12.9L8.5 9.2A3.3 3.3 0 0 0 12.9 4.9L11 6.8L9.2 5L11.1 3.1" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="truncate flex-1">Maintenance · GMAO</span>
+                @if (state.gmaoFaultCount() > 0) {
+                  <span class="badge badge-xs badge-ghost font-mono">
+                    {{ state.gmaoFaultCount() }}
+                  </span>
+                }
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/qualite" routerLinkActive="menu-active" class="gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M3 4H13M3 8H13M3 12H9" stroke-linecap="round" />
+                  <circle cx="12" cy="12" r="2" />
+                </svg>
+                <span class="truncate">Qualité &amp; Audit</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/rh" routerLinkActive="menu-active" class="gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <circle cx="6" cy="5.5" r="2.2" />
+                  <path d="M2 13C2 10.8 3.8 9.5 6 9.5C8.2 9.5 10 10.8 10 13" stroke-linecap="round" />
+                  <circle cx="11.5" cy="6.2" r="1.6" />
+                  <path d="M11.5 9.5C13 9.5 14 10.5 14 12.2" stroke-linecap="round" />
+                </svg>
+                <span class="truncate">Ressources humaines</span>
+              </a>
+            </li>
+
+            <li>
+              <a routerLink="/achats" routerLinkActive="menu-active" class="gap-2">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <rect x="2" y="3.5" width="12" height="9" rx="1.5" />
+                  <path d="M2 6.8H14" />
+                </svg>
+                <span class="truncate">Finances &amp; Achats</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="p-3 border-t border-base-300 space-y-2.5 shrink-0">
+    <div class="flex items-center justify-between text-[11px] text-base-content/60">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-base-content/50" aria-hidden="true"></span>
+        <span>HDS · FHIR connecté</span>
+      </span>
+      <span class="font-mono text-[11px]">v1.1</span>
+    </div>
+  </div>
+</aside>

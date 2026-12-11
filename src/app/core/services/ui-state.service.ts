@@ -22,7 +22,7 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class UiStateService {
-  readonly theme = signal<ThemeMode>('aegirx-light');
+  readonly theme = signal<ThemeMode>('light');
   readonly density = signal<DensityMode>('standard');
   readonly sidebarCollapsed = signal<boolean>(false);
   readonly isLocked = signal<boolean>(false);
@@ -75,20 +75,21 @@ export class UiStateService {
   }
 
   toggleTheme(): void {
-    const next: ThemeMode = this.theme() === 'aegirx-light' ? 'aegirx-dark' : 'aegirx-light';
+    const next: ThemeMode = this.theme() === 'light' ? 'dark' : 'light';
     this.theme.set(next);
     this.showToast(
-      next === 'aegirx-dark'
-        ? 'Night-Shift Dark Mode active (low glare).'
-        : 'Daylight Clinical Mode active.',
+      next === 'dark'
+        ? 'Mode sombre de garde actif (faible éblouissement).'
+        : 'Mode clair clinique actif.',
       'info',
     );
   }
 
   setDensity(mode: DensityMode): void {
     this.density.set(mode);
-    const label = mode === 'touch' ? 'Touch (Tablet ≥ 48px)' : mode.charAt(0).toUpperCase() + mode.slice(1);
-    this.showToast(`Information density set to ${label}.`, 'info');
+    const label =
+      mode === 'touch' ? 'Tactile (Tablette ≥ 48px)' : mode === 'compact' ? 'Compacte' : 'Standard';
+    this.showToast(`Densité d’affichage définie sur ${label}.`, 'info');
   }
 
   toggleSidebar(): void {
@@ -101,31 +102,31 @@ export class UiStateService {
     }
     if (this.hasUnsavedDraft()) {
       this.showToast(
-        'Guardrail: Save or close the open prescription draft before switching patient records.',
+        'Sécurité : enregistrez ou fermez le brouillon de prescription avant de changer de dossier patient.',
         'warning',
       );
       return false;
     }
     this.activePatientIndex.set(index);
     const p = this.activePatient();
-    this.showToast(`Active record switched to ${this.formatPatientName(p)}.`, 'info');
+    this.showToast(`Dossier actif basculé sur ${this.formatPatientName(p)}.`, 'info');
     return true;
   }
 
   formatPatientName(p: PatientRecord): string {
     return p.usedName
-      ? `${p.usedName} (born ${p.birthName}), ${p.firstName}`
+      ? `${p.usedName} (né(e) ${p.birthName}), ${p.firstName}`
       : `${p.birthName}, ${p.firstName}`;
   }
 
   lockWorkstation(): void {
     this.isLocked.set(true);
-    this.logAudit('SESSION_LOCKED', 'neutral', 'Workstation CARDIO-04', 'Manual HDS privacy lock');
+    this.logAudit('SESSION_VERROUILLÉE', 'neutral', 'Poste CARDIO-04', 'Verrouillage de confidentialité HDS manuel');
   }
 
   unlockWorkstation(): void {
     this.isLocked.set(false);
-    this.showToast('Session unlocked via e-CPS — Active drafts preserved.', 'success');
+    this.showToast('Session déverrouillée par e-CPS — Brouillons en cours conservés.', 'success');
   }
 
   showToast(message: string, tone: ToastMessage['tone'] = 'info'): void {
