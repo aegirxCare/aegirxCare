@@ -1,0 +1,77 @@
+<div class="space-y-5">
+  <header>
+    <h1 class="text-xl font-semibold tracking-tight">Stupéfiants &amp; Médicaments LASA</h1>
+    <p class="text-xs text-base-content/60 mt-1">
+      Registre sécurisé des stupéfiants (coffre) et médicaments à haut risque / confusion sonore ou visuelle (Tall Man lettering).
+    </p>
+  </header>
+
+  <app-search-form
+    title="Recherche dans le registre vigilance"
+    [fields]="searchFields"
+    [criteria]="criteria()"
+    [resultCount]="filteredItems().length"
+    (criteriaChange)="criteria.set($event)"
+  />
+
+  <app-result-table
+    [columns]="columns"
+    [empty]="filteredItems().length === 0"
+    emptyTitle="Aucun médicament à risque ne correspond aux critères"
+    [count]="filteredItems().length"
+    [totalCount]="store.highRiskItems().length"
+    footerNote="Double contrôle pharmaceutique obligatoire à chaque délivrance"
+  >
+    @for (item of filteredItems(); track item.id) {
+      <tr class="hover:bg-base-200/40 transition-colors cursor-pointer" (click)="openProduct(item.id)">
+        <td class="px-4 py-3">
+          <div class="font-medium text-sm">
+            {{ item.tallManLabel }}
+            <span class="font-mono text-xs text-base-content/60 ml-1">{{ item.strength }}</span>
+          </div>
+          <div class="text-xs font-mono text-base-content/55 mt-0.5">
+            UCD {{ item.codeUcd }} · Lot {{ item.lotNumber }}
+          </div>
+        </td>
+
+        <td class="px-4 py-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            @if (item.isNarcotic) {
+              <app-status-badge tone="error">Stupéfiant · Coffre</app-status-badge>
+            }
+            @if (item.isLasa) {
+              <app-status-badge tone="warning">LASA</app-status-badge>
+            }
+            @if (item.isHighAlert && !item.isNarcotic) {
+              <app-status-badge tone="allergy">Haut risque</app-status-badge>
+            }
+          </div>
+        </td>
+
+        <td class="px-4 py-3 text-xs text-base-content/70">
+          {{ item.location }}
+        </td>
+
+        <td class="px-4 py-3 text-right font-mono font-semibold whitespace-nowrap">
+          {{ item.quantityAvailable }}
+          <span class="text-xs font-normal text-base-content/60">{{ item.unit }}</span>
+        </td>
+
+        <td class="px-4 py-3 text-right whitespace-nowrap" (click)="$event.stopPropagation()">
+          <div class="inline-flex items-center gap-1.5">
+            <a
+              [routerLink]="['/pui/sorties/nouveau']"
+              [queryParams]="{ productId: item.id }"
+              class="btn btn-xs btn-ghost border border-base-300"
+            >
+              Délivrer
+            </a>
+            <a [routerLink]="['/pui/stocks', item.id]" class="btn btn-xs btn-ghost border border-base-300">
+              Fiche
+            </a>
+          </div>
+        </td>
+      </tr>
+    }
+  </app-result-table>
+</div>

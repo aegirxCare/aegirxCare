@@ -1,0 +1,87 @@
+<div class="space-y-5">
+  <header>
+    <h1 class="text-xl font-semibold tracking-tight">Ruptures &amp; Péremptions</h1>
+    <p class="text-xs text-base-content/60 mt-1">
+      Suivi des produits à stock nul, sous seuil minimum ou approchant leur date de péremption (FEFO).
+    </p>
+  </header>
+
+  <app-search-form
+    title="Filtrer les alertes ruptures & péremptions"
+    [fields]="searchFields()"
+    [criteria]="criteria()"
+    [resultCount]="filteredItems().length"
+    (criteriaChange)="criteria.set($event)"
+  />
+
+  <app-result-table
+    [columns]="columns"
+    [empty]="filteredItems().length === 0"
+    emptyTitle="Aucune rupture ni alerte de péremption"
+    emptyHint="Tous les produits sont au-dessus de leur seuil et valides à plus de 60 jours."
+    [count]="filteredItems().length"
+    [totalCount]="store.shortageAndExpiringItems().length"
+    footerNote="Les réceptions enregistrées mettent à jour cette liste automatiquement"
+  >
+    @for (item of filteredItems(); track item.id) {
+      <tr class="hover:bg-base-200/40 transition-colors cursor-pointer" (click)="openProduct(item.id)">
+        <td class="px-4 py-3">
+          <div class="font-medium text-sm">
+            {{ item.tallManLabel }}
+            <span class="font-mono text-xs text-base-content/60 ml-1">{{ item.strength }}</span>
+          </div>
+          @if (item.therapeuticAlternative) {
+            <div class="text-xs text-base-content/65 mt-0.5">
+              Alternative : {{ item.therapeuticAlternative }}
+            </div>
+          }
+        </td>
+
+        <td class="px-4 py-3 text-xs font-mono">
+          <div>{{ item.lotNumber }}</div>
+          <div class="text-base-content/55">
+            Exp. {{ item.expirationDate }} (J+{{ store.daysUntilExpiration(item.expirationDate) }})
+          </div>
+        </td>
+
+        <td class="px-4 py-3 text-right font-mono whitespace-nowrap">
+          <span class="font-semibold">{{ item.quantityAvailable }}</span>
+          <span class="text-xs text-base-content/55"> / {{ item.minThreshold }} {{ item.unit }}</span>
+        </td>
+
+        <td class="px-4 py-3">
+          @switch (store.getStockStatus(item)) {
+            @case ('out_of_stock') {
+              <app-status-badge tone="error">Rupture totale</app-status-badge>
+            }
+            @case ('expiring_soon') {
+              <app-status-badge tone="warning">Péremption proche</app-status-badge>
+            }
+            @default {
+              <app-status-badge tone="warning">Sous seuil</app-status-badge>
+            }
+          }
+        </td>
+
+        <td class="px-4 py-3 text-right whitespace-nowrap" (click)="$event.stopPropagation()">
+          <div class="inline-flex items-center gap-1.5">
+            <a
+              [routerLink]="['/pui/entrees/nouveau']"
+              [queryParams]="{ productId: item.id }"
+              class="btn btn-xs btn-neutral"
+            >
+              Réceptionner
+            </a>
+            <button
+              type="button"
+              class="btn btn-xs btn-ghost border border-base-300"
+              (click)="requestRestock(item)"
+            >
+              Commander
+            </button>
+          </div>
+        </td>
+      </tr>
+    }
+  </app-result-table>
+</div>

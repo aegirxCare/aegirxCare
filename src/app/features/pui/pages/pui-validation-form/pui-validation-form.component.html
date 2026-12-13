@@ -1,0 +1,106 @@
+<div class="space-y-6 max-w-3xl">
+  <header>
+    <a routerLink="/pui/validation" class="text-xs text-base-content/60 hover:text-base-content no-underline">
+      ← Retour à la File de validation
+    </a>
+    <h1 class="text-xl font-semibold tracking-tight mt-1">Nouvelle demande d’analyse pharmaceutique</h1>
+    <p class="text-xs text-base-content/60 mt-0.5">
+      Ajouter une prescription hospitalière à analyser par le pharmacien PUI.
+    </p>
+  </header>
+
+  <form class="border border-base-300 rounded-box bg-base-100 p-6 space-y-5 text-xs" (submit)="submit($event)">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1">
+        <label for="vf-pt" class="block font-medium text-base-content/75">Patient (NOM, Prénom) *</label>
+        <input
+          id="vf-pt"
+          type="text"
+          class="input input-sm w-full bg-base-100 border-base-300"
+          placeholder="Ex: LEFEVRE, Claire"
+          [value]="patientName()"
+          (input)="patientName.set($any($event.target).value)"
+          required
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="vf-unit" class="block font-medium text-base-content/75">Unité &amp; contexte clinique *</label>
+        <input
+          id="vf-unit"
+          type="text"
+          class="input input-sm w-full font-mono bg-base-100 border-base-300"
+          [value]="unitMeta()"
+          (input)="unitMeta.set($any($event.target).value)"
+          required
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="vf-med" class="block font-medium text-base-content/75">Médicament (DCI) *</label>
+        <input
+          id="vf-med"
+          type="text"
+          class="input input-sm w-full bg-base-100 border-base-300"
+          placeholder="Ex: Vancomycine IV"
+          [value]="medication()"
+          (input)="medication.set($any($event.target).value)"
+          required
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="vf-dose" class="block font-medium text-base-content/75">Posologie / 24h *</label>
+        <input
+          id="vf-dose"
+          type="text"
+          class="input input-sm w-full font-mono bg-base-100 border-base-300"
+          placeholder="Ex: 2 g / 24h"
+          [value]="dailyDose()"
+          (input)="dailyDose.set($any($event.target).value)"
+          required
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="vf-alert" class="block font-medium text-base-content/75">Niveau d’alerte</label>
+        <select
+          id="vf-alert"
+          class="select select-sm w-full bg-base-100 border-base-300"
+          [value]="alertType()"
+          (change)="alertType.set($any($event.target).value)"
+        >
+          <option value="success">Standard / En stock</option>
+          <option value="warning">Attention (posologie / eGFR)</option>
+          <option value="error">Critique / Rupture PUI</option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label for="vf-note" class="block font-medium text-base-content/75">Libellé de vigilance</label>
+        <input
+          id="vf-note"
+          type="text"
+          class="input input-sm w-full bg-base-100 border-base-300"
+          [value]="alertLabel()"
+          (input)="alertLabel.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input
+        type="checkbox"
+        class="checkbox checkbox-xs"
+        [checked]="isLasa()"
+        (change)="isLasa.set($any($event.target).checked)"
+      />
+      <span>Médicament LASA (vigilance confusion sonore/visuelle)</span>
+    </label>
+
+    <div class="pt-4 border-t border-base-300 flex justify-end gap-2">
+      <a routerLink="/pui/validation" class="btn btn-sm btn-ghost">Annuler</a>
+      <button type="submit" class="btn btn-sm btn-neutral">Ajouter à la file</button>
+    </div>
+  </form>
+</div>

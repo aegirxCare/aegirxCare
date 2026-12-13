@@ -1,43 +1,78 @@
 import { Routes } from '@angular/router';
+import { isModuleEnabled } from './core/config/enabled-modules.config';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'pui', pathMatch: 'full' },
+  { path: '', redirectTo: 'accueil', pathMatch: 'full' },
   {
-    path: 'logistique',
-    title: 'AegirxCare — Logistique',
+    path: 'accueil',
+    title: 'AegirxCare — Accueil',
     loadComponent: () =>
-      import('./features/logistique/logistique.component').then((m) => m.Logistique),
+      import('./features/accueil/accueil.component').then((m) => m.Accueil),
   },
-  {
-    path: 'finance',
-    title: 'AegirxCare — Finance',
-    loadComponent: () =>
-      import('./features/finance/finance.component').then((m) => m.Finance),
-  },
-  {
-    path: 'pui',
-    title: 'AegirxCare — Pharmacie Hospitalière (PUI)',
-    loadComponent: () => import('./features/pui/pui.component').then((m) => m.Pui),
-  },
-  {
-    path: 'gmao',
-    title: 'AegirxCare — Maintenance Biomédicale (GMAO)',
-    loadComponent: () => import('./features/gmao/gmao.component').then((m) => m.Gmao),
-  },
-  {
-    path: 'qualite',
-    title: 'AegirxCare — Qualité & Journal d’Audit HDS',
-    loadComponent: () => import('./features/qualite/qualite.component').then((m) => m.Qualite),
-  },
-  {
-    path: 'rh',
-    title: 'AegirxCare — Ressources Humaines',
-    loadComponent: () => import('./features/rh/rh.component').then((m) => m.Rh),
-  },
-  {
-    path: 'achats',
-    title: 'AegirxCare — Finances & Achats',
-    loadComponent: () => import('./features/achats/achats.component').then((m) => m.Achats),
-  },
-  { path: '**', redirectTo: 'pui' },
+  ...(isModuleEnabled('pui')
+    ? [
+        {
+          path: 'pui',
+          loadChildren: () => import('./features/pui/pui.routes').then((m) => m.PUI_ROUTES),
+        },
+      ]
+    : []),
+  ...(isModuleEnabled('logistique')
+    ? [
+        {
+          path: 'logistique',
+          title: 'AegirxCare — Logistique',
+          loadComponent: () =>
+            import('./features/logistique/logistique.component').then((m) => m.Logistique),
+        },
+      ]
+    : []),
+  ...(isModuleEnabled('gmao')
+    ? [
+        {
+          path: 'gmao',
+          title: 'AegirxCare — Maintenance Biomédicale (GMAO)',
+          loadComponent: () => import('./features/gmao/gmao.component').then((m) => m.Gmao),
+        },
+      ]
+    : []),
+  ...(isModuleEnabled('qualite')
+    ? [
+        {
+          path: 'qualite',
+          title: 'AegirxCare — Qualité & Journal d’Audit HDS',
+          loadComponent: () =>
+            import('./features/qualite/qualite.component').then((m) => m.Qualite),
+        },
+      ]
+    : []),
+  ...(isModuleEnabled('rh')
+    ? [
+        {
+          path: 'rh',
+          title: 'AegirxCare — Ressources Humaines',
+          loadComponent: () => import('./features/rh/rh.component').then((m) => m.Rh),
+        },
+      ]
+    : []),
+  ...(isModuleEnabled('finance')
+    ? [
+        {
+          path: 'finance',
+          title: 'AegirxCare — Finances',
+          loadComponent: () =>
+            import('./features/finance/finance.component').then((m) => m.Finance),
+        },
+      ]
+    : []),
+  ...(isModuleEnabled('achats')
+    ? [
+        {
+          path: 'achats',
+          title: 'AegirxCare — Achats',
+          loadComponent: () => import('./features/achats/achats.component').then((m) => m.Achats),
+        },
+      ]
+    : []),
+  { path: '**', redirectTo: 'accueil' },
 ];

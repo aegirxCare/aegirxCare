@@ -1,0 +1,48 @@
+<div class="border border-base-300 rounded-box bg-base-100 overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-base-300 bg-base-200/40 text-[11px] font-medium uppercase tracking-wider text-base-content/55">
+          @for (col of columns(); track col.key) {
+            <th
+              scope="col"
+              class="px-4 py-2.5 whitespace-nowrap"
+              [class.text-right]="col.align === 'right'"
+            >
+              {{ col.label }}
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-base-300/70 text-sm">
+        @if (empty()) {
+          <tr>
+            <td [attr.colspan]="columns().length" class="px-4 py-10 text-center">
+              <div class="text-xs font-medium text-base-content/75">{{ emptyTitle() }}</div>
+              @if (emptyHint()) {
+                <div class="text-xs text-base-content/50 mt-1">{{ emptyHint() }}</div>
+              }
+            </td>
+          </tr>
+        } @else {
+          <ng-content />
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (footerNote() || totalCount() !== null) {
+    <div class="px-4 py-2 border-t border-base-300 bg-base-200/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-base-content/55">
+      <span>
+        @if (totalCount() !== null) {
+          Affichage de <strong class="font-mono">{{ count() }}</strong> sur
+          <strong class="font-mono">{{ totalCount() }}</strong>
+        }
+      </span>
+      @if (footerNote()) {
+        <span>{{ footerNote() }}</span>
+      }
+    </div>
+  }
+</div>

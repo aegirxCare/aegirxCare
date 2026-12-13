@@ -1,0 +1,88 @@
+@if (item(); as ord) {
+  <div class="space-y-6 max-w-4xl">
+    <header class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-base-300">
+      <div>
+        <a routerLink="/pui/validation" class="text-xs text-base-content/60 hover:text-base-content no-underline">
+          ← Retour à la File de validation
+        </a>
+        <div class="flex flex-wrap items-center gap-2.5 mt-1.5">
+          <h1 class="text-xl font-semibold tracking-tight">{{ ord.medication }}</h1>
+          @if (ord.status === 'validated') {
+            <app-status-badge tone="success">Validée</app-status-badge>
+          } @else if (ord.status === 'intervened') {
+            <app-status-badge tone="warning">Intervention envoyée</app-status-badge>
+          } @else {
+            <app-status-badge tone="info">En attente d’analyse</app-status-badge>
+          }
+        </div>
+        <p class="text-xs font-mono text-base-content/55 mt-1">
+          Patient : {{ ord.patientName }} · {{ ord.unitMeta }}
+        </p>
+      </div>
+
+      @if (ord.status === 'pending' && ord.alertType !== 'error') {
+        <button type="button" class="btn btn-sm btn-neutral" (click)="validate()">
+          Valider l’ordonnance
+        </button>
+      }
+    </header>
+
+    <section class="border border-base-300 rounded-box bg-base-100 p-6 text-xs space-y-4">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55">
+        Synthèse clinique &amp; pharmaceutique
+      </h2>
+      <div class="divide-y divide-base-300/70">
+        <div class="flex justify-between py-2.5">
+          <span class="text-base-content/60">Patient</span>
+          <span class="font-medium">{{ ord.patientName }}</span>
+        </div>
+        <div class="flex justify-between py-2.5">
+          <span class="text-base-content/60">Service &amp; constantes</span>
+          <span class="font-mono">{{ ord.unitMeta }}</span>
+        </div>
+        <div class="flex justify-between py-2.5">
+          <span class="text-base-content/60">Posologie / 24h</span>
+          <span class="font-mono font-semibold">{{ ord.dailyDose }}</span>
+        </div>
+        <div class="flex justify-between py-2.5">
+          <span class="text-base-content/60">Vigilance / Stock</span>
+          <app-status-badge [tone]="ord.alertType">{{ ord.alertLabel }}</app-status-badge>
+        </div>
+      </div>
+    </section>
+
+    <form class="border border-base-300 rounded-box bg-base-100 p-6 text-xs space-y-4" (submit)="sendIntervention($event)">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55">
+        Émettre une intervention pharmaceutique
+      </h2>
+      <div class="space-y-1">
+        <label for="vd-note" class="block font-medium text-base-content/75">
+          Recommandation au prescripteur (adaptation de dose, alternative thérapeutique…)
+        </label>
+        <textarea
+          id="vd-note"
+          rows="3"
+          class="textarea textarea-sm w-full bg-base-100 border-base-300"
+          placeholder="Ex: eGFR 42 mL/min — espacer les administrations toutes les 24h et programmer un dosage résiduel."
+          [value]="interventionNote()"
+          (input)="interventionNote.set($any($event.target).value)"
+        ></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        @if (ord.status !== 'validated' && ord.alertType !== 'error') {
+          <button type="button" class="btn btn-sm btn-ghost border border-base-300" (click)="validate()">
+            Valider sans intervention
+          </button>
+        }
+        <button type="submit" class="btn btn-sm btn-neutral">
+          Envoyer l’intervention
+        </button>
+      </div>
+    </form>
+  </div>
+} @else {
+  <div class="border border-base-300 rounded-box bg-base-100 p-8 text-center space-y-3">
+    <p class="text-sm font-medium">Demande de validation introuvable</p>
+    <a routerLink="/pui/validation" class="btn btn-sm btn-neutral">Retour à la file</a>
+  </div>
+}

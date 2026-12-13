@@ -24,12 +24,33 @@
           [value]="currentUrl()"
           (change)="onMobileNav($event)"
         >
-          <option value="/pui">Pharmacie (PUI)</option>
-          <option value="/logistique">Logistique</option>
-          <option value="/gmao">Maintenance (GMAO)</option>
-          <option value="/qualite">Qualité &amp; Audit</option>
-          <option value="/rh">Ressources humaines</option>
-          <option value="/achats">Finances &amp; Achats</option>
+          <option value="/accueil">Accueil</option>
+          @if (isModuleEnabled('pui')) {
+            <option value="/pui/validation">PUI · File de validation</option>
+            <option value="/pui/stocks">PUI · Stocks &amp; Lots</option>
+            <option value="/pui/entrees">PUI · Entrées</option>
+            <option value="/pui/sorties">PUI · Sorties</option>
+            <option value="/pui/ruptures">PUI · Ruptures &amp; Péremptions</option>
+            <option value="/pui/risques">PUI · Stupéfiants &amp; LASA</option>
+          }
+          @if (isModuleEnabled('logistique')) {
+            <option value="/logistique">Logistique</option>
+          }
+          @if (isModuleEnabled('gmao')) {
+            <option value="/gmao">Maintenance (GMAO)</option>
+          }
+          @if (isModuleEnabled('qualite')) {
+            <option value="/qualite">Qualité &amp; Audit</option>
+          }
+          @if (isModuleEnabled('rh')) {
+            <option value="/rh">Ressources humaines</option>
+          }
+          @if (isModuleEnabled('finance')) {
+            <option value="/finance">Finances</option>
+          }
+          @if (isModuleEnabled('achats')) {
+            <option value="/achats">Achats</option>
+          }
         </select>
       </div>
 

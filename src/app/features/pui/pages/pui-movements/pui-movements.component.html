@@ -1,0 +1,71 @@
+<div class="space-y-5">
+  <header>
+    <h1 class="text-xl font-semibold tracking-tight">
+      {{ isEntry() ? 'Entrées de produits' : 'Sorties de produits' }}
+    </h1>
+    <p class="text-xs text-base-content/60 mt-1">
+      @if (isEntry()) {
+        Réceptions fournisseurs, retours d’unités de soins et mise en stock par numéro de lot.
+      } @else {
+        Délivrances vers les services, dispensations nominatives et retraits de lots périmés.
+      }
+    </p>
+  </header>
+
+  <app-search-form
+    [title]="isEntry() ? 'Recherche d’entrées produits' : 'Recherche de sorties produits'"
+    [fields]="searchFields()"
+    [criteria]="criteria()"
+    [resultCount]="filteredMovements().length"
+    [primaryActionLabel]="isEntry() ? '+ Nouvelle entrée' : '+ Nouvelle sortie'"
+    (criteriaChange)="criteria.set($event)"
+    (primaryAction)="goToNew()"
+  />
+
+  <app-result-table
+    [columns]="columns()"
+    [empty]="filteredMovements().length === 0"
+    [emptyTitle]="isEntry() ? 'Aucune entrée ne correspond aux critères' : 'Aucune sortie ne correspond aux critères'"
+    [count]="filteredMovements().length"
+    [totalCount]="baseList().length"
+    footerNote="Cliquez sur une ligne pour consulter le bon détaillé"
+  >
+    @for (mov of filteredMovements(); track mov.id) {
+      <tr class="hover:bg-base-200/40 transition-colors cursor-pointer" (click)="openDetail(mov.id)">
+        <td class="px-4 py-3 font-mono text-xs text-base-content/65 whitespace-nowrap">
+          {{ mov.dateTime }}
+        </td>
+
+        <td class="px-4 py-3">
+          <div class="font-medium text-sm">{{ mov.productLabel }}</div>
+          <div class="text-xs font-mono text-base-content/55 mt-0.5">
+            UCD {{ mov.codeUcd }} · Lot {{ mov.lotNumber }}
+          </div>
+        </td>
+
+        <td class="px-4 py-3 text-xs">
+          <div class="font-medium">{{ mov.counterparty }}</div>
+          <div class="text-base-content/55 mt-0.5">{{ mov.reason }}</div>
+        </td>
+
+        <td class="px-4 py-3 text-xs">
+          <div class="font-mono text-base-content/75">{{ mov.referenceDoc }}</div>
+          <div class="text-base-content/50 mt-0.5">{{ mov.operator }}</div>
+        </td>
+
+        <td class="px-4 py-3 text-right font-mono font-semibold whitespace-nowrap">
+          <span [class]="isEntry() ? 'text-success' : 'text-base-content'">
+            {{ isEntry() ? '+' : '-' }}{{ mov.quantity }}
+          </span>
+          <span class="text-xs font-normal text-base-content/60 ml-1">{{ mov.unit }}</span>
+        </td>
+
+        <td class="px-4 py-3 text-right whitespace-nowrap" (click)="$event.stopPropagation()">
+          <a [routerLink]="[baseRoute(), mov.id]" class="btn btn-xs btn-ghost border border-base-300">
+            Voir bon
+          </a>
+        </td>
+      </tr>
+    }
+  </app-result-table>
+</div>

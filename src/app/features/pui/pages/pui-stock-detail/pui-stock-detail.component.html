@@ -1,0 +1,239 @@
+@if (product(); as prod) {
+  <div class="space-y-6 max-w-5xl">
+    <!-- En-tête fiche produit -->
+    <header class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-base-300">
+      <div>
+        <a routerLink="/pui/stocks" class="text-xs text-base-content/60 hover:text-base-content no-underline">
+          ← Retour aux Stocks &amp; Lots
+        </a>
+        <div class="flex flex-wrap items-center gap-2.5 mt-1.5">
+          <h1 class="text-xl font-semibold tracking-tight">{{ prod.tallManLabel }}</h1>
+          <span class="font-mono text-sm text-base-content/65">{{ prod.strength }}</span>
+          @switch (store.getStockStatus(prod)) {
+            @case ('out_of_stock') {
+              <app-status-badge tone="error">Rupture</app-status-badge>
+            }
+            @case ('expiring_soon') {
+              <app-status-badge tone="warning">Péremption proche</app-status-badge>
+            }
+            @case ('low_stock') {
+              <app-status-badge tone="warning">Stock faible</app-status-badge>
+            }
+            @default {
+              <app-status-badge tone="success">En stock</app-status-badge>
+            }
+          }
+        </div>
+        <p class="text-xs font-mono text-base-content/55 mt-1">
+          UCD {{ prod.codeUcd }} · {{ prod.dosageForm }} · Lot {{ prod.lotNumber }}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          [routerLink]="['/pui/entrees/nouveau']"
+          [queryParams]="{ productId: prod.id }"
+          class="btn btn-sm btn-neutral"
+        >
+          + Nouvelle entrée
+        </a>
+        <a
+          [routerLink]="['/pui/sorties/nouveau']"
+          [queryParams]="{ productId: prod.id }"
+          class="btn btn-sm btn-ghost border border-base-300"
+        >
+          - Nouvelle sortie
+        </a>
+        @if (!editMode()) {
+          <button
+            type="button"
+            class="btn btn-sm btn-ghost border border-base-300"
+            (click)="startEdit()"
+          >
+            Modifier
+          </button>
+        }
+      </div>
+    </header>
+
+    <!-- Bandeau chiffré -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 border border-base-300 rounded-box bg-base-100 divide-y sm:divide-y-0 sm:divide-x divide-base-300">
+      <div class="p-4">
+        <div class="text-xs text-base-content/60">Quantité disponible</div>
+        <div class="text-2xl font-mono font-semibold mt-1">
+          {{ prod.quantityAvailable }}
+          <span class="text-xs font-normal text-base-content/60">{{ prod.unit }}</span>
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="text-xs text-base-content/60">Seuil minimum</div>
+        <div class="text-2xl font-mono font-semibold mt-1">
+          {{ prod.minThreshold }}
+          <span class="text-xs font-normal text-base-content/60">{{ prod.unit }}</span>
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="text-xs text-base-content/60">Date de péremption</div>
+        <div class="text-2xl font-mono font-semibold mt-1">{{ prod.expirationDate }}</div>
+        <div class="text-[11px] font-mono text-base-content/55 mt-0.5">
+          J+{{ store.daysUntilExpiration(prod.expirationDate) }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulaire d'édition ou lecture -->
+    @if (editMode()) {
+      <form class="border border-base-300 rounded-box bg-base-100 p-5 space-y-4 text-xs" (submit)="saveEdit($event)">
+        <h2 class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55">
+          Modifier la fiche produit
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1">
+            <label for="ed-min" class="block font-medium text-base-content/75">Seuil minimum</label>
+            <input
+              id="ed-min"
+              type="number"
+              min="0"
+              class="input input-sm w-full font-mono bg-base-100 border-base-300"
+              [value]="editThreshold()"
+              (input)="editThreshold.set(+$any($event.target).value)"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="ed-loc" class="block font-medium text-base-content/75">Emplacement</label>
+            <input
+              id="ed-loc"
+              type="text"
+              class="input input-sm w-full bg-base-100 border-base-300"
+              [value]="editLocation()"
+              (input)="editLocation.set($any($event.target).value)"
+            />
+          </div>
+          <div class="space-y-1">
+            <label for="ed-sup" class="block font-medium text-base-content/75">Fournisseur</label>
+            <input
+              id="ed-sup"
+              type="text"
+              class="input input-sm w-full bg-base-100 border-base-300"
+              [value]="editSupplier()"
+              (input)="editSupplier.set($any($event.target).value)"
+            />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="ed-alt" class="block font-medium text-base-content/75">Alternative thérapeutique</label>
+          <input
+            id="ed-alt"
+            type="text"
+            class="input input-sm w-full bg-base-100 border-base-300"
+            [value]="editAlternative()"
+            (input)="editAlternative.set($any($event.target).value)"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn btn-xs btn-ghost" (click)="editMode.set(false)">Annuler</button>
+          <button type="submit" class="btn btn-xs btn-neutral">Enregistrer</button>
+        </div>
+      </form>
+    } @else {
+      <section class="border border-base-300 rounded-box bg-base-100 p-5 text-xs">
+        <h2 class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55 mb-3">
+          Caractéristiques &amp; traçabilité
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 divide-y md:divide-y-0 border-base-300">
+          <div class="divide-y divide-base-300/70">
+            <div class="flex justify-between py-2.5">
+              <span class="text-base-content/60">DCI</span>
+              <span class="font-medium">{{ prod.dciName }}</span>
+            </div>
+            <div class="flex justify-between py-2.5">
+              <span class="text-base-content/60">Emplacement</span>
+              <span class="font-medium">{{ prod.location }}</span>
+            </div>
+            <div class="flex justify-between py-2.5">
+              <span class="text-base-content/60">Fournisseur</span>
+              <span class="font-medium">{{ prod.supplier }}</span>
+            </div>
+          </div>
+          <div class="divide-y divide-base-300/70">
+            <div class="flex justify-between py-2.5">
+              <span class="text-base-content/60">Numéro de lot actif</span>
+              <span class="font-mono font-medium">{{ prod.lotNumber }}</span>
+            </div>
+            <div class="flex justify-between py-2.5">
+              <span class="text-base-content/60">Vigilance</span>
+              <span class="font-medium">
+                @if (prod.isNarcotic) { Stupéfiant · Coffre }
+                @else if (prod.isLasa) { LASA · Haut risque }
+                @else if (prod.isHighAlert) { Haut risque }
+                @else { Standard }
+              </span>
+            </div>
+            <div class="flex justify-between py-2.5">
+              <span class="text-base-content/60">Alternative</span>
+              <span class="font-medium">{{ prod.therapeuticAlternative ?? 'Non renseignée' }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Historique des mouvements de ce produit -->
+    <section class="space-y-2.5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55">
+        Historique des entrées &amp; sorties ({{ productMovements().length }})
+      </h2>
+      <div class="border border-base-300 rounded-box bg-base-100 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-base-300 bg-base-200/40 text-[11px] uppercase tracking-wider text-base-content/55">
+              <th class="px-4 py-2.5">Date</th>
+              <th class="px-4 py-2.5">Type</th>
+              <th class="px-4 py-2.5">Provenance / Service</th>
+              <th class="px-4 py-2.5">Document</th>
+              <th class="px-4 py-2.5 text-right">Quantité</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-base-300/70">
+            @for (m of productMovements(); track m.id) {
+              <tr class="hover:bg-base-200/40">
+                <td class="px-4 py-2.5 font-mono text-base-content/65">{{ m.dateTime }}</td>
+                <td class="px-4 py-2.5">
+                  <app-status-badge [tone]="m.type === 'ENTREE' ? 'success' : 'info'">
+                    {{ m.type === 'ENTREE' ? 'Entrée' : 'Sortie' }}
+                  </app-status-badge>
+                </td>
+                <td class="px-4 py-2.5">
+                  <span class="font-medium">{{ m.counterparty }}</span>
+                  <span class="text-base-content/55"> · {{ m.reason }}</span>
+                </td>
+                <td class="px-4 py-2.5 font-mono">
+                  <a
+                    [routerLink]="[m.type === 'ENTREE' ? '/pui/entrees' : '/pui/sorties', m.id]"
+                    class="link link-hover"
+                  >
+                    {{ m.referenceDoc }}
+                  </a>
+                </td>
+                <td class="px-4 py-2.5 text-right font-mono font-semibold">
+                  {{ m.type === 'ENTREE' ? '+' : '-' }}{{ m.quantity }} {{ m.unit }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="px-4 py-6 text-center text-base-content/55">
+                  Aucun mouvement enregistré pour ce produit.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="border border-base-300 rounded-box bg-base-100 p-8 text-center space-y-3">
+    <p class="text-sm font-medium">Produit introuvable</p>
+    <a routerLink="/pui/stocks" class="btn btn-sm btn-neutral">Retour aux Stocks &amp; Lots</a>
+  </div>
+}

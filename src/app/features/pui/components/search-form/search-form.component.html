@@ -1,0 +1,134 @@
+<section
+  class="border border-base-300 rounded-box bg-base-100 overflow-hidden"
+  aria-label="Formulaire de recherche multicritères"
+>
+  <div class="px-4 py-2.5 bg-base-200/40 border-b border-base-300 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs px-1.5 gap-1.5 font-semibold text-xs text-base-content"
+        [attr.aria-expanded]="!collapsed()"
+        (click)="collapsed.set(!collapsed())"
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="transition-transform"
+          [class.-rotate-90]="collapsed()"
+          aria-hidden="true"
+        >
+          <path d="M4 6L8 10L12 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>{{ title() }}</span>
+      </button>
+
+      @if (activeCount() > 0) {
+        <span class="badge badge-xs badge-neutral font-mono">
+          {{ activeCount() }} {{ activeCount() === 1 ? 'critère actif' : 'critères actifs' }}
+        </span>
+      }
+    </div>
+
+    <div class="flex items-center gap-2">
+      @if (resultCount() !== null) {
+        <span class="text-xs font-mono text-base-content/55">
+          {{ resultCount() }} {{ resultCount() === 1 ? 'résultat' : 'résultats' }}
+        </span>
+      }
+      @if (primaryActionLabel()) {
+        <button
+          type="button"
+          class="btn btn-xs btn-neutral font-medium"
+          (click)="primaryAction.emit()"
+        >
+          {{ primaryActionLabel() }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (!collapsed()) {
+    <form class="p-4 space-y-4" (submit)="onSubmit($event)">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        @for (field of fields(); track field.key) {
+          <div class="space-y-1">
+            <label
+              [for]="'sf-' + field.key"
+              class="block text-[11px] font-medium text-base-content/65"
+            >
+              {{ field.label }}
+            </label>
+
+            @switch (field.type) {
+              @case ('select') {
+                <select
+                  [id]="'sf-' + field.key"
+                  class="select select-sm w-full bg-base-100 border-base-300 text-xs"
+                  [value]="valueOf(field.key)"
+                  (change)="updateField(field.key, $any($event.target).value)"
+                >
+                  @for (opt of field.options ?? []; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+              }
+              @case ('date') {
+                <input
+                  [id]="'sf-' + field.key"
+                  type="date"
+                  class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono"
+                  [value]="valueOf(field.key)"
+                  (input)="updateField(field.key, $any($event.target).value)"
+                />
+              }
+              @case ('number') {
+                <input
+                  [id]="'sf-' + field.key"
+                  type="number"
+                  class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono"
+                  [placeholder]="field.placeholder ?? ''"
+                  [value]="valueOf(field.key)"
+                  (input)="updateField(field.key, $any($event.target).value)"
+                />
+              }
+              @default {
+                <input
+                  [id]="'sf-' + field.key"
+                  type="text"
+                  class="input input-sm w-full bg-base-100 border-base-300 text-xs"
+                  [class.font-mono]="field.mono"
+                  [placeholder]="field.placeholder ?? ''"
+                  [value]="valueOf(field.key)"
+                  (input)="updateField(field.key, $any($event.target).value)"
+                />
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <div class="pt-3 border-t border-base-300/70 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] text-base-content/50">
+          Filtrage instantané ou par validation du formulaire
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-xs btn-ghost border border-base-300"
+            [disabled]="activeCount() === 0"
+            (click)="resetAll()"
+          >
+            Réinitialiser
+          </button>
+          <button type="submit" class="btn btn-xs btn-neutral">
+            Rechercher
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</section>

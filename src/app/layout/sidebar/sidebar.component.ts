@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { isModuleEnabled } from '../../core/config/enabled-modules.config';
 import { DensityMode } from '../../core/models/clinical.models';
 import { UiStateService } from '../../core/services/ui-state.service';
 
@@ -11,6 +12,7 @@ import { UiStateService } from '../../core/services/ui-state.service';
 })
 export class Sidebar {
   protected readonly state = inject(UiStateService);
+  protected readonly isModuleEnabled = isModuleEnabled;
 
   protected readonly densityOptions: { id: DensityMode; label: string }[] = [
     { id: 'compact', label: 'S' },

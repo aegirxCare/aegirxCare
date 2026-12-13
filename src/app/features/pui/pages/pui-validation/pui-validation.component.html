@@ -1,0 +1,68 @@
+<div class="space-y-5">
+  <header>
+    <h1 class="text-xl font-semibold tracking-tight">File de validation pharmaceutique</h1>
+    <p class="text-xs text-base-content/60 mt-1">
+      Analyse des prescriptions hospitalières avant dispensation aux unités de soins.
+    </p>
+  </header>
+
+  <app-search-form
+    title="Recherche d’ordonnances à valider"
+    [fields]="searchFields"
+    [criteria]="criteria()"
+    [resultCount]="filteredItems().length"
+    primaryActionLabel="+ Nouvelle demande"
+    (criteriaChange)="criteria.set($event)"
+    (primaryAction)="goToNew()"
+  />
+
+  <app-result-table
+    [columns]="columns"
+    [empty]="filteredItems().length === 0"
+    emptyTitle="Aucune ordonnance ne correspond aux critères"
+    [count]="filteredItems().length"
+    [totalCount]="state.puiQueue().length"
+    footerNote="Cliquez sur une ligne pour ouvrir l’analyse pharmaceutique détaillée"
+  >
+    @for (item of filteredItems(); track item.id) {
+      <tr class="hover:bg-base-200/40 transition-colors cursor-pointer" (click)="openDetail(item.id)">
+        <td class="px-4 py-3">
+          <div class="font-medium text-sm">{{ item.patientName }}</div>
+          <div class="text-xs font-mono text-base-content/55 mt-0.5">{{ item.unitMeta }}</div>
+        </td>
+
+        <td class="px-4 py-3">
+          <div class="font-medium text-sm">{{ item.medication }}</div>
+          @if (item.isLasa) {
+            <div class="text-[11px] text-warning font-medium mt-0.5">Médicament LASA</div>
+          }
+        </td>
+
+        <td class="px-4 py-3 text-right font-mono text-xs font-medium whitespace-nowrap">
+          {{ item.dailyDose }}
+        </td>
+
+        <td class="px-4 py-3">
+          <app-status-badge [tone]="item.alertType">{{ item.alertLabel }}</app-status-badge>
+        </td>
+
+        <td class="px-4 py-3 text-right whitespace-nowrap" (click)="$event.stopPropagation()">
+          <div class="inline-flex items-center gap-1.5">
+            @if (item.status === 'validated') {
+              <app-status-badge tone="success">Validée</app-status-badge>
+            } @else if (item.status === 'intervened') {
+              <app-status-badge tone="warning">Intervention</app-status-badge>
+            } @else if (item.alertType !== 'error') {
+              <button type="button" class="btn btn-xs btn-neutral" (click)="validate(item)">
+                Valider
+              </button>
+            }
+            <a [routerLink]="['/pui/validation', item.id]" class="btn btn-xs btn-ghost border border-base-300">
+              Analyser
+            </a>
+          </div>
+        </td>
+      </tr>
+    }
+  </app-result-table>
+</div>

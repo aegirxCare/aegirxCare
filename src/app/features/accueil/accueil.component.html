@@ -1,0 +1,103 @@
+<div class="space-y-8 py-2">
+
+  <section aria-label="Synthèse de la journée">
+    <div class="grid grid-cols-1 sm:grid-cols-3 border border-base-300 rounded-box bg-base-100 divide-y sm:divide-y-0 sm:divide-x divide-base-300">
+      <a
+        routerLink="/pui"
+        class="p-5 no-underline transition-colors hover:bg-base-200/50 block"
+      >
+        <div class="text-xs text-base-content/60">Pharmacie · PUI</div>
+        <div class="text-2xl font-semibold font-mono tracking-tight text-base-content mt-1">
+          {{ state.pendingPuiCount() }}
+        </div>
+        <div class="text-xs text-base-content/55 mt-1">Ordonnances à valider</div>
+      </a>
+
+      <a
+        routerLink="/gmao"
+        class="p-5 no-underline transition-colors hover:bg-base-200/50 block"
+      >
+        <div class="text-xs text-base-content/60">Maintenance · GMAO</div>
+        <div class="text-2xl font-semibold font-mono tracking-tight text-base-content mt-1">
+          {{ state.gmaoFaultCount() }}
+        </div>
+        <div class="text-xs text-base-content/55 mt-1">Équipements à suivre</div>
+      </a>
+
+      <a
+        routerLink="/qualite"
+        class="p-5 no-underline transition-colors hover:bg-base-200/50 block"
+      >
+        <div class="text-xs text-base-content/60">Conformité &amp; Audit</div>
+        <div class="text-2xl font-semibold font-mono tracking-tight text-base-content mt-1">
+          HDS
+        </div>
+        <div class="text-xs text-base-content/55 mt-1">Journal actif · FHIR connecté</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="home-clinical-title">
+    <h2
+      id="home-clinical-title"
+      class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55"
+    >
+      Clinique
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      @for (mod of clinicalModules(); track mod.route) {
+        <a
+          [routerLink]="mod.route"
+          class="group p-5 rounded-box border border-base-300 bg-base-100 hover:bg-base-200/50 transition-colors no-underline flex flex-col justify-between gap-4"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-base-content">{{ mod.title }}</span>
+              @if (mod.meta) {
+                <span class="text-xs font-mono text-base-content/60">{{ mod.meta }}</span>
+              }
+            </div>
+            <p class="text-xs text-base-content/60 leading-relaxed mt-1.5">
+              {{ mod.description }}
+            </p>
+          </div>
+          <span class="text-xs font-medium text-base-content/70 group-hover:text-base-content">
+            Ouvrir →
+          </span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="space-y-3" aria-labelledby="home-ops-title">
+    <h2
+      id="home-ops-title"
+      class="text-[11px] font-semibold uppercase tracking-wider text-base-content/55"
+    >
+      Opérations hospitalières
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      @for (mod of operationModules(); track mod.route) {
+        <a
+          [routerLink]="mod.route"
+          class="group p-5 rounded-box border border-base-300 bg-base-100 hover:bg-base-200/50 transition-colors no-underline flex flex-col justify-between gap-4"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-base-content">{{ mod.title }}</span>
+              @if (mod.meta) {
+                <span class="text-xs font-mono text-base-content/60">{{ mod.meta }}</span>
+              }
+            </div>
+            <p class="text-xs text-base-content/60 leading-relaxed mt-1.5">
+              {{ mod.description }}
+            </p>
+          </div>
+          <span class="text-xs font-medium text-base-content/70 group-hover:text-base-content">
+            Ouvrir →
+          </span>
+        </a>
+      }
+    </div>
+  </section>
+</div>
