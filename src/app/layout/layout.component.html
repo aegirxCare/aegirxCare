@@ -1,0 +1,51 @@
+<div class="min-h-screen flex flex-col bg-base-100 text-base-content">
+  <a
+    href="#main-workspace"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-neutral btn-sm"
+  >
+    Aller au contenu principal
+  </a>
+
+  <app-header [etablissementName]="'CHU Saint-Léon'" [breadcrumbData]="breadcrumb()" [showPatientBannerData]="showPatientBanner()" />
+
+  <div class="flex-1 flex min-w-0">
+    @if (!state.sidebarCollapsed()) {
+      <app-sidebar />
+    }
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <div class="flex md:hidden items-center justify-between gap-2 px-4 py-2 bg-base-200 border-b border-base-300">
+        <label for="tablet-nav" class="text-xs font-semibold text-base-content/70">
+          Module
+        </label>
+        <select
+          id="tablet-nav"
+          class="select select-sm border-base-300 flex-1 text-xs"
+          [value]="currentUrl()"
+          (change)="onMobileNav($event)"
+        >
+          <option value="/pui">Pharmacie (PUI)</option>
+          <option value="/logistique">Logistique</option>
+          <option value="/gmao">Maintenance (GMAO)</option>
+          <option value="/qualite">Qualité &amp; Audit</option>
+          <option value="/rh">Ressources humaines</option>
+          <option value="/achats">Finances &amp; Achats</option>
+        </select>
+      </div>
+
+      @if (showPatientBanner()) {
+        <app-patient-banner />
+      }
+
+      <main id="main-workspace" class="flex-1 px-4 md:px-6 py-5 min-w-0">
+        <div class="max-w-6xl mx-auto">
+          <ng-content />
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <app-command-palette />
+  <app-privacy-lock />
+  <app-toast-container />
+</div>
