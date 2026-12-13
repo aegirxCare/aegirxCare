@@ -1,0 +1,87 @@
+<header class="sticky top-0 z-30 h-12 bg-base-100 border-b border-base-300 px-4 md:px-6 grid grid-cols-[auto_1fr_auto] md:grid-cols-[1fr_minmax(0,28rem)_1fr] items-center gap-3">
+  <div class="justify-self-start min-w-0">
+    <a
+      routerLink="/pui"
+      class="flex items-center gap-2.5 px-2 py-1 rounded-field no-underline transition-colors hover:bg-base-200 min-w-0"
+    >
+      <div
+        class="w-7 h-7 rounded-field flex items-center justify-center text-xs font-bold shrink-0 bg-base-200 text-base-content border border-base-300"
+        aria-hidden="true"
+      >
+        CL
+      </div>
+      <div class="hidden sm:block min-w-0 leading-tight">
+        <div class="text-[13px] font-semibold truncate text-base-content">{{ etablissementName() }}</div>
+        <div class="text-[11px] truncate text-base-content/60">Service de Cardiologie</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="justify-self-center w-full max-w-md">
+    <button type="button"
+      class="btn btn-sm w-full justify-between bg-base-100 hover:bg-base-200 border border-base-300 text-base-content/60 font-normal h-8 min-h-8 px-3"
+      (click)="state.commandPaletteOpen.set(true)">
+      <span class="flex items-center gap-2 truncate text-xs">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+          aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8" />
+          <path d="M10.8 10.8L14 14" stroke-linecap="round" />
+        </svg>
+        <span class="hidden sm:inline truncate">Rechercher ou aller à…</span>
+      </span>
+      <span class="hidden sm:inline-flex items-center gap-1 shrink-0">
+        <kbd class="kbd kbd-xs font-mono">/</kbd>
+        <span class="text-[11px] text-base-content/50">ou</span>
+        <kbd class="kbd kbd-xs font-mono">⌘K</kbd>
+      </span>
+    </button>
+  </div>
+
+  <div class="justify-self-end flex items-center gap-1 min-w-0">
+    <ul class="menu menu-horizontal menu-sm px-0 gap-1 items-center">
+      <li>
+        <button type="button" class="gap-1.5 text-xs font-medium" title="Changer de thème"
+          (click)="state.toggleTheme()">
+          @if (state.theme() === 'dark') {
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            aria-hidden="true">
+            <circle cx="8" cy="8" r="3" />
+            <path
+              d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
+              stroke-linecap="round" />
+          </svg>
+          <span class="hidden xl:inline">Clair</span>
+          } @else {
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            aria-hidden="true">
+            <path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8A5.5 5.5 0 1 0 13.2 9.6Z" stroke-linejoin="round" />
+          </svg>
+          <span class="hidden xl:inline">Sombre</span>
+          }
+        </button>
+      </li>
+
+      <li>
+        <button type="button" class="gap-1.5 text-xs font-medium" title="Verrouillage de confidentialité (Ctrl+Maj+L)"
+          (click)="state.lockWorkstation()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            aria-hidden="true">
+            <rect x="3.5" y="7" width="9" height="6.5" rx="1.2" />
+            <path d="M5.5 7V5A2.5 2.5 0 0 1 10.5 5V7" />
+          </svg>
+          <span class="hidden xl:inline">Verrouiller</span>
+        </button>
+      </li>
+    </ul>
+
+    <div
+      class="hidden lg:inline-flex items-center gap-2 pl-2.5 ml-1 border-l border-base-300 text-xs text-base-content/80">
+      <div class="avatar avatar-placeholder" aria-hidden="true">
+        <div class="w-6 rounded bg-base-200 text-base-content border border-base-300 text-[10px] font-bold">
+          <span>CM</span>
+        </div>
+      </div>
+      <span class="font-medium">Dr. C. Moreau</span>
+    </div>
+  </div>
+</header>
