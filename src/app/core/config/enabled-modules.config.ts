@@ -1,11 +1,4 @@
-export type ModuleKey =
-  | 'pui'
-  | 'logistique'
-  | 'gmao'
-  | 'qualite'
-  | 'rh'
-  | 'finance'
-  | 'achats';
+export type ModuleKey = 'pui' | 'logistique' | 'gmao' | 'qualite' | 'rh' | 'finance' | 'achats';
 
 /**
  * Active ou désactive chaque microservice côté frontend en un seul endroit.

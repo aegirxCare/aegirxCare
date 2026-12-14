@@ -1,0 +1,118 @@
+@if (loading()) {
+  <app-skeleton variant="table" [rows]="4" [columns]="7" />
+} @else {
+  <section
+    class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+    aria-label="Liste des entrées de stock"
+  >
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr
+            class="border-b border-base-300 bg-base-200/25 text-[11px] font-medium uppercase tracking-wider text-base-content/55"
+          >
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Date / Heure</th>
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Produit &amp; UCD</th>
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Lot &amp; Péremption</th>
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap text-right">Quantité</th>
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Fournisseur / Motif</th>
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Document &amp; Opérateur</th>
+            <th scope="col" class="px-4 py-2.5 whitespace-nowrap text-right">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-base-300/70 text-xs">
+          @if (entries().length === 0) {
+            <tr>
+              <td colspan="7" class="px-4 py-10 text-center">
+                <div class="text-xs font-medium text-base-content/75">{{ emptyTitle() }}</div>
+                @if (emptyHint()) {
+                  <div class="text-xs text-base-content/50 mt-1">{{ emptyHint() }}</div>
+                }
+              </td>
+            </tr>
+          } @else {
+            @for (entry of entries(); track entry.id) {
+              <tr class="hover:bg-base-200/40 transition-colors">
+                <td class="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-base-content/75">
+                  {{ entry.dateTime }}
+                </td>
+
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium text-base-content">{{ entry.productLabel }}</span>
+                    @if (entry.isNarcotic) {
+                      <span
+                        class="badge badge-xs badge-error badge-outline font-medium whitespace-nowrap"
+                      >
+                        Stupéfiant
+                      </span>
+                    }
+                  </div>
+                  <div class="text-[11px] font-mono text-base-content/50 mt-0.5">
+                    UCD {{ entry.codeUcd }}
+                  </div>
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="font-mono font-medium text-base-content">{{ entry.lotNumber }}</div>
+                  <div class="text-[11px] font-mono text-base-content/50 mt-0.5">
+                    Exp. {{ entry.expirationDate }}
+                  </div>
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap text-right">
+                  <span class="font-mono font-semibold text-success">+{{ entry.quantity }}</span>
+                  <span class="text-base-content/60 ml-1">{{ entry.unit }}</span>
+                </td>
+
+                <td class="px-4 py-3">
+                  <div class="font-medium text-base-content">{{ entry.counterparty }}</div>
+                  <div class="text-[11px] text-base-content/55 mt-0.5">{{ entry.reason }}</div>
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="font-mono text-base-content">{{ entry.referenceDoc }}</div>
+                  <div class="text-[11px] text-base-content/55 mt-0.5">{{ entry.operator }}</div>
+                </td>
+
+                <td class="px-4 py-3 whitespace-nowrap text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a
+                      [routerLink]="['..', entry.id]"
+                      class="btn btn-xs btn-ghost border border-base-300 no-underline"
+                    >
+                      Voir
+                    </a>
+                    <a
+                      [routerLink]="['..', 'edition', entry.id]"
+                      class="btn btn-xs btn-ghost border border-base-300 no-underline"
+                    >
+                      Éditer
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="px-4 py-2 border-t border-base-300 bg-base-200/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-base-content/55"
+    >
+      <span>
+        @if (totalCount() !== null) {
+          Affichage de <strong class="font-mono">{{ entries().length }}</strong> sur
+          <strong class="font-mono">{{ totalCount() }}</strong>
+          {{ totalCount() === 1 ? 'entrée' : 'entrées' }}
+        } @else {
+          <strong class="font-mono">{{ entries().length }}</strong>
+          {{ entries().length === 1 ? 'entrée affichée' : 'entrées affichées' }}
+        }
+      </span>
+      <span>Traçabilité PUI · Mouvements d’entrée</span>
+    </div>
+  </section>
+}

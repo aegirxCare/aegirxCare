@@ -4,24 +4,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { isModuleEnabled } from '../core/config/enabled-modules.config';
 import { UiStateService } from '../core/services/ui-state.service';
-import { PatientBanner } from '../shared/components/patient-banner/patient-banner';
-import { CommandPalette } from '../shared/components/command-palette/command-palette';
-import { PrivacyLock } from '../shared/components/privacy-lock/privacy-lock';
-import { ToastContainer } from '../shared/components/toast-container/toast-container';
+import { PatientBanner } from '../features/commun/components/patient-banner/patient-banner';
+import { CommandPalette } from '../features/commun/components/command-palette/command-palette';
+import { PrivacyLock } from '../features/commun/components/privacy-lock/privacy-lock';
+import { ToastContainer } from '../features/commun/components/toast-container/toast-container';
 import { Header } from './header/header.component';
 import { Sidebar } from './sidebar/sidebar.component';
 
 @Component({
   selector: 'app-layout',
-  imports: [
-    PatientBanner,
-    CommandPalette,
-    PrivacyLock,
-    ToastContainer,
-    Header,
-    Sidebar,
-  ],
-  styleUrl: './layout.component.css',
+  imports: [PatientBanner, CommandPalette, PrivacyLock, ToastContainer, Header, Sidebar],
+  styleUrl: './layout.component.scss',
   templateUrl: './layout.component.html',
   host: {
     '(window:keydown)': 'onGlobalKeydown($event)',

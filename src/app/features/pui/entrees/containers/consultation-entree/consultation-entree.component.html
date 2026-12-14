@@ -1,0 +1,236 @@
+@if (loading()) {
+  <app-skeleton variant="detail" [rows]="3" />
+} @else if (entry(); as current) {
+  <div class="space-y-5">
+    <!-- Entête du bon d'entrée -->
+    <section
+      class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+      aria-label="Entête du bon d’entrée"
+    >
+      <div
+        class="px-4 py-3 bg-base-200/40 border-b border-base-300 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-semibold text-base-content">Entête du bon d’entrée</span>
+          <span class="badge badge-xs badge-ghost border-base-300 font-mono">
+            {{ current.referenceDoc }}
+          </span>
+          <span
+            class="badge badge-xs font-medium"
+            [class.badge-warning]="pendingLines().length > 0"
+            [class.badge-success]="pendingLines().length === 0"
+            [class.badge-outline]="true"
+          >
+            {{ statusLabel() }}
+          </span>
+          @if (current.isNarcotic) {
+            <span class="badge badge-xs badge-error badge-outline font-medium">Stupéfiant</span>
+          }
+        </div>
+
+        <a
+          [routerLink]="['..', 'edition', current.id]"
+          class="btn btn-xs btn-neutral font-medium no-underline"
+        >
+          Éditer le bon
+        </a>
+      </div>
+
+      <dl class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 text-xs">
+        <div class="space-y-0.5">
+          <dt class="text-[11px] font-medium text-base-content/55">Date &amp; Heure</dt>
+          <dd class="font-mono font-medium text-base-content">{{ current.dateTime }}</dd>
+        </div>
+
+        <div class="space-y-0.5">
+          <dt class="text-[11px] font-medium text-base-content/55">Fournisseur / Origine</dt>
+          <dd class="font-medium text-base-content">{{ current.counterparty }}</dd>
+        </div>
+
+        <div class="space-y-0.5">
+          <dt class="text-[11px] font-medium text-base-content/55">Motif d’entrée</dt>
+          <dd class="text-base-content">{{ current.reason }}</dd>
+        </div>
+
+        <div class="space-y-0.5">
+          <dt class="text-[11px] font-medium text-base-content/55">N° BL / Document</dt>
+          <dd class="font-mono text-base-content">{{ current.referenceDoc }}</dd>
+        </div>
+
+        <div class="space-y-0.5">
+          <dt class="text-[11px] font-medium text-base-content/55">Opérateur</dt>
+          <dd class="text-base-content">{{ current.operator }}</dd>
+        </div>
+
+        <div class="space-y-0.5">
+          <dt class="text-[11px] font-medium text-base-content/55">Emplacement PUI</dt>
+          <dd class="text-base-content">
+            {{ primaryStock()?.location ?? 'Pharmacie centrale · PUI' }}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Lignes de produits réceptionnées -->
+    <section
+      class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+      aria-label="Lignes de produits réceptionnées"
+    >
+      <div
+        class="px-4 py-2.5 bg-base-200/40 border-b border-base-300 flex items-center justify-between gap-2"
+      >
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-semibold text-base-content">Lignes de produits</h2>
+          <span class="badge badge-xs badge-ghost border-base-300 font-mono">
+            {{ productLines().length }}
+          </span>
+        </div>
+        <span class="text-[11px] text-base-content/55">Lignes déjà intégrées au stock</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr
+              class="border-b border-base-300 bg-base-200/25 text-[11px] font-medium uppercase tracking-wider text-base-content/55"
+            >
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Produit &amp; UCD</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">N° de lot</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Péremption</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Emplacement</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap text-right">Quantité</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap text-right">Statut</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-base-300/70 text-xs">
+            @for (line of productLines(); track line.id) {
+              <tr class="hover:bg-base-200/35 transition-colors">
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <span class="font-medium text-base-content">{{ line.productLabel }}</span>
+                    @if (line.isNarcotic) {
+                      <span class="badge badge-xs badge-error badge-outline">Stupéfiant</span>
+                    }
+                  </div>
+                  <div class="text-[11px] font-mono text-base-content/50 mt-0.5">
+                    UCD {{ line.codeUcd }}
+                  </div>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap font-mono text-base-content">
+                  {{ line.lotNumber }}
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap font-mono text-base-content/75">
+                  {{ line.expirationDate }}
+                </td>
+                <td class="px-4 py-3 text-base-content/75">{{ line.location }}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-right">
+                  <span class="font-mono font-semibold text-success">+{{ line.quantity }}</span>
+                  <span class="text-base-content/60 ml-1">{{ line.unit }}</span>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap text-right">
+                  <span class="badge badge-xs badge-success badge-outline">Réceptionnée</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Lignes à réceptionner -->
+    <section
+      class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+      aria-label="Lignes à réceptionner"
+    >
+      <div
+        class="px-4 py-2.5 bg-base-200/40 border-b border-base-300 flex items-center justify-between gap-2"
+      >
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-semibold text-base-content">Lignes à réceptionner</h2>
+          <span class="badge badge-xs badge-ghost border-base-300 font-mono">
+            {{ pendingLines().length }}
+          </span>
+        </div>
+        <span class="text-[11px] text-base-content/55">En attente de validation en stock</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr
+              class="border-b border-base-300 bg-base-200/25 text-[11px] font-medium uppercase tracking-wider text-base-content/55"
+            >
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Produit &amp; UCD</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Lot prévu</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Péremption</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap">Emplacement</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap text-right">Qté attendue</th>
+              <th scope="col" class="px-4 py-2.5 whitespace-nowrap text-right">Action</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-base-300/70 text-xs">
+            @if (pendingLines().length === 0) {
+              <tr>
+                <td colspan="6" class="px-4 py-8 text-center">
+                  <div class="text-xs font-medium text-base-content/75">
+                    Toutes les lignes de ce bon d’entrée ont été réceptionnées.
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              @for (line of pendingLines(); track line.id) {
+                <tr class="hover:bg-base-200/35 transition-colors">
+                  <td class="px-4 py-3">
+                    <div class="flex items-center gap-2">
+                      <span class="font-medium text-base-content">{{ line.productLabel }}</span>
+                      @if (line.isNarcotic) {
+                        <span class="badge badge-xs badge-error badge-outline">Stupéfiant</span>
+                      }
+                    </div>
+                    <div class="text-[11px] font-mono text-base-content/50 mt-0.5">
+                      UCD {{ line.codeUcd }}
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap font-mono text-base-content">
+                    {{ line.lotNumber }}
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap font-mono text-base-content/75">
+                    {{ line.expirationDate }}
+                  </td>
+                  <td class="px-4 py-3 text-base-content/75">{{ line.location }}</td>
+                  <td class="px-4 py-3 whitespace-nowrap text-right">
+                    <span class="font-mono font-semibold text-base-content">{{
+                      line.quantity
+                    }}</span>
+                    <span class="text-base-content/60 ml-1">{{ line.unit }}</span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-right">
+                    <button
+                      type="button"
+                      class="btn btn-xs btn-neutral"
+                      (click)="receiveLine(line)"
+                    >
+                      Réceptionner
+                    </button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="border border-base-300 rounded-box bg-base-100 p-8 text-center space-y-3">
+    <div class="text-sm font-semibold text-base-content">Entrée introuvable</div>
+    <p class="text-xs text-base-content/60">
+      Le bon d’entrée demandé n’existe pas ou a été supprimé.
+    </p>
+    <a routerLink="/pui/entrees/recherche" class="btn btn-xs btn-neutral no-underline">
+      Retour à la recherche
+    </a>
+  </div>
+}

@@ -1,0 +1,10 @@
+<div>
+  <app-search-form
+    [loading]="loading()"
+    [resultCount]="filteredEntries().length"
+    (criteriaChange)="onCriteriaChange($event)"
+    (searched)="onCriteriaChange($event)"
+  />
+
+  <app-result [loading]="loading()" [entries]="filteredEntries()" [totalCount]="totalEntries()" />
+</div>

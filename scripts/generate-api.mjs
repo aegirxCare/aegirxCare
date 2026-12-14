@@ -195,8 +195,7 @@ async function loadSpec(specLocation) {
 function generateServiceFile(serviceConfig, spec) {
   const apiPrefix = `/api/${serviceConfig.name}`;
   const pathKeys = Object.keys(spec.paths ?? {});
-  const routesIncludePrefix =
-    pathKeys.length > 0 && pathKeys.every((p) => p.startsWith(apiPrefix));
+  const routesIncludePrefix = pathKeys.length > 0 && pathKeys.every((p) => p.startsWith(apiPrefix));
 
   const serverUrl = spec.servers?.[0]?.url ?? '';
   const isRelativeServer = serverUrl.startsWith('/');

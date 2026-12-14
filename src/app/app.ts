@@ -5,7 +5,7 @@ import { Layout } from './layout/layout.component';
 @Component({
   imports: [RouterOutlet, Layout],
   selector: 'app-root',
-  styleUrl: './app.css',
+  styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {

@@ -15,7 +15,7 @@ interface ModuleCard {
 @Component({
   selector: 'app-accueil',
   imports: [RouterLink],
-  styleUrl: './accueil.component.css',
+  styleUrl: './accueil.component.scss',
   templateUrl: './accueil.component.html',
 })
 export class Accueil {

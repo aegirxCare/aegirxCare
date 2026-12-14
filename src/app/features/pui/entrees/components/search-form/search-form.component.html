@@ -1,0 +1,198 @@
+@if (loading()) {
+  <app-skeleton variant="form" [columns]="8" />
+} @else {
+  <section
+    class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+    aria-label="Formulaire de recherche d’une entrée de stock"
+  >
+    <div
+      class="px-4 py-2.5 bg-base-200/40 flex flex-wrap items-center justify-end gap-2 transition-colors"
+      [class.border-b]="!collapse()"
+      [class.border-base-300]="!collapse()"
+    >
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs gap-1.5 text-xs font-medium text-base-content/70 hover:text-base-content"
+          [attr.aria-expanded]="!collapse()"
+          (click)="isCollapse()"
+        >
+          <span>{{ collapse() ? 'Déplier' : 'Réduire' }}</span>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            class="chevron"
+            [class.chevron--collapsed]="collapse()"
+            aria-hidden="true"
+          >
+            <path d="M4 6L8 10L12 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    @if (collapse() && activeCriteria().length > 0) {
+      <div
+        class="px-4 py-2.5 bg-base-100 border-t border-base-300/70 flex flex-wrap items-center gap-1.5"
+        aria-label="Critères actifs"
+      >
+        @for (item of activeCriteria(); track item.key) {
+          <span
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-field border border-base-300 bg-base-200/50 text-[11px]"
+          >
+            <span class="text-base-content/60 font-medium">{{ item.label }} :</span>
+            <span class="text-base-content font-semibold" [class.font-mono]="item.mono">
+              {{ item.value }}
+            </span>
+          </span>
+        }
+      </div>
+    }
+
+    @if (!collapse()) {
+      <form class="p-4 space-y-4" (submit)="onSubmit($event)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="space-y-1">
+            <label for="sf-query" class="block text-[11px] font-medium text-base-content/70">
+              Produit / Code UCD
+            </label>
+            <input
+              id="sf-query"
+              name="query"
+              type="text"
+              placeholder="DCI, libellé ou code UCD…"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().query"
+              (input)="updateField('query', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-lot" class="block text-[11px] font-medium text-base-content/70">
+              N° de lot
+            </label>
+            <input
+              id="sf-lot"
+              name="lotNumber"
+              type="text"
+              placeholder="Ex. LOT-26A14"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+              [value]="criteria().lotNumber"
+              (input)="updateField('lotNumber', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-ref" class="block text-[11px] font-medium text-base-content/70">
+              N° BL / Document
+            </label>
+            <input
+              id="sf-ref"
+              name="referenceDoc"
+              type="text"
+              placeholder="Ex. BL-2026-8841"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+              [value]="criteria().referenceDoc"
+              (input)="updateField('referenceDoc', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-counterparty" class="block text-[11px] font-medium text-base-content/70">
+              Fournisseur / Origine
+            </label>
+            <input
+              id="sf-counterparty"
+              name="counterparty"
+              type="text"
+              placeholder="Ex. Sanofi Santé, Cardiologie…"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().counterparty"
+              (input)="updateField('counterparty', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-reason" class="block text-[11px] font-medium text-base-content/70">
+              Motif d’entrée
+            </label>
+            <select
+              id="sf-reason"
+              name="reason"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().reason"
+              (change)="updateField('reason', $any($event.target).value)"
+            >
+              @for (opt of reasonOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-narcotic" class="block text-[11px] font-medium text-base-content/70">
+              Classification
+            </label>
+            <select
+              id="sf-narcotic"
+              name="narcotic"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().narcotic"
+              (change)="updateField('narcotic', $any($event.target).value)"
+            >
+              <option value="all">Tous les produits</option>
+              <option value="only">Stupéfiants uniquement</option>
+              <option value="exclude">Hors stupéfiants</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-date-from" class="block text-[11px] font-medium text-base-content/70">
+              Date début
+            </label>
+            <input
+              id="sf-date-from"
+              name="dateFrom"
+              type="date"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+              [value]="criteria().dateFrom"
+              (input)="updateField('dateFrom', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-date-to" class="block text-[11px] font-medium text-base-content/70">
+              Date fin
+            </label>
+            <input
+              id="sf-date-to"
+              name="dateTo"
+              type="date"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+              [value]="criteria().dateTo"
+              (input)="updateField('dateTo', $any($event.target).value)"
+            />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-base-300/70 flex flex-wrap justify-end gap-2">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="btn btn-xs btn-ghost border border-base-300"
+              [disabled]="activeCount() === 0"
+              (click)="reset()"
+            >
+              Réinitialiser
+            </button>
+            <button type="submit" class="btn btn-xs btn-neutral">Rechercher</button>
+          </div>
+        </div>
+      </form>
+    }
+  </section>
+}

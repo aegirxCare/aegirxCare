@@ -121,7 +121,12 @@ export class UiStateService {
 
   lockWorkstation(): void {
     this.isLocked.set(true);
-    this.logAudit('SESSION_VERROUILLÉE', 'neutral', 'Poste CARDIO-04', 'Verrouillage de confidentialité HDS manuel');
+    this.logAudit(
+      'SESSION_VERROUILLÉE',
+      'neutral',
+      'Poste CARDIO-04',
+      'Verrouillage de confidentialité HDS manuel',
+    );
   }
 
   unlockWorkstation(): void {

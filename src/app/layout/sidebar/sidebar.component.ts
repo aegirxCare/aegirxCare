@@ -7,7 +7,7 @@ import { UiStateService } from '../../core/services/ui-state.service';
 @Component({
   imports: [RouterLink, RouterLinkActive],
   selector: 'app-sidebar',
-  styleUrl: './sidebar.component.css',
+  styleUrl: './sidebar.component.scss',
   templateUrl: './sidebar.component.html',
 })
 export class Sidebar {

@@ -1,11 +1,9 @@
 <div class="space-y-8 py-2">
-
   <section aria-label="Synthèse de la journée">
-    <div class="grid grid-cols-1 sm:grid-cols-3 border border-base-300 rounded-box bg-base-100 divide-y sm:divide-y-0 sm:divide-x divide-base-300">
-      <a
-        routerLink="/pui"
-        class="p-5 no-underline transition-colors hover:bg-base-200/50 block"
-      >
+    <div
+      class="grid grid-cols-1 sm:grid-cols-3 border border-base-300 rounded-box bg-base-100 divide-y sm:divide-y-0 sm:divide-x divide-base-300"
+    >
+      <a routerLink="/pui" class="p-5 no-underline transition-colors hover:bg-base-200/50 block">
         <div class="text-xs text-base-content/60">Pharmacie · PUI</div>
         <div class="text-2xl font-semibold font-mono tracking-tight text-base-content mt-1">
           {{ state.pendingPuiCount() }}
@@ -13,10 +11,7 @@
         <div class="text-xs text-base-content/55 mt-1">Ordonnances à valider</div>
       </a>
 
-      <a
-        routerLink="/gmao"
-        class="p-5 no-underline transition-colors hover:bg-base-200/50 block"
-      >
+      <a routerLink="/gmao" class="p-5 no-underline transition-colors hover:bg-base-200/50 block">
         <div class="text-xs text-base-content/60">Maintenance · GMAO</div>
         <div class="text-2xl font-semibold font-mono tracking-tight text-base-content mt-1">
           {{ state.gmaoFaultCount() }}

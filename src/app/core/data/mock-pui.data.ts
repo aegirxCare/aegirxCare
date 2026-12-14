@@ -1,4 +1,4 @@
-import { PuiMovement, PuiStockItem } from '../../features/pui/models/pui.models';
+import { PuiMovement, PuiStockItem } from '../../features/pui/commun/models/pui.models';
 
 export const MOCK_PUI_STOCKS: PuiStockItem[] = [
   {
