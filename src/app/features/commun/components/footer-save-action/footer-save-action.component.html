@@ -1,0 +1,13 @@
+<div class="h-14" aria-hidden="true"></div>
+
+<footer
+  class="fixed bottom-0 right-0 z-30 h-12 px-4 md:px-6 bg-base-100/95 backdrop-blur-xs border-t border-base-300"
+  [class]="uiState.sidebarCollapsed() ? 'left-0' : 'left-0 md:left-64'"
+>
+  <div class="max-w-6xl mx-auto h-full flex items-center justify-end gap-2">
+    <ng-content />
+    <button type="submit" class="btn btn-sm btn-neutral font-medium" [disabled]="disabled()">
+      Enregistrer
+    </button>
+  </div>
+</footer>

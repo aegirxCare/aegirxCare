@@ -1,11 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, of, switchMap, tap } from 'rxjs';
 import {
   EntreeSearchCriteria,
   INITIAL_ENTREE_SEARCH_CRITERIA,
   SearchFormComponent,
 } from '../../components/search-form/search-form.component';
 import { ResultComponent } from '../../components/result/result.component';
-import { PuiStoreService } from '../../../commun/services/pui-store.service';
+import { EntreeCriteriaParams, EntreeDto } from '../../models/entree.models';
+import { EntreeApiService } from '../../services/entree-api.service';
 
 @Component({
   selector: 'app-recherche',
@@ -13,61 +16,102 @@ import { PuiStoreService } from '../../../commun/services/pui-store.service';
   templateUrl: './recherche.component.html',
   styleUrl: './recherche.component.scss',
 })
-export class RechercheComponent {
-  private readonly puiStore = inject(PuiStoreService);
+export class RechercheComponent implements OnInit {
+  private readonly entreeApi = inject(EntreeApiService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly searchTrigger$ = new Subject<EntreeCriteriaParams>();
 
   protected readonly loading = signal<boolean>(false);
+  protected readonly errorMessage = signal<string | null>(null);
   protected readonly criteria = signal<EntreeSearchCriteria>({ ...INITIAL_ENTREE_SEARCH_CRITERIA });
 
-  protected readonly totalEntries = computed(() => this.puiStore.entries().length);
+  protected readonly entries = signal<EntreeDto[]>([]);
+  protected readonly totalEntries = signal<number>(0);
+  protected readonly offset = signal<number>(0);
+  protected readonly limit = signal<number>(20);
 
-  protected readonly filteredEntries = computed(() => {
-    const c = this.criteria();
-    const query = c.query.trim().toLowerCase();
-    const lot = c.lotNumber.trim().toLowerCase();
-    const refDoc = c.referenceDoc.trim().toLowerCase();
-    const counterparty = c.counterparty.trim().toLowerCase();
+  constructor() {
+    this.searchTrigger$
+      .pipe(
+        tap(() => {
+          this.loading.set(true);
+          this.errorMessage.set(null);
+        }),
+        switchMap((params) =>
+          this.entreeApi.search(params).pipe(
+            catchError(() => {
+              this.errorMessage.set(
+                'Impossible de contacter le service PUI (/api/pui/entree). Vérifiez que le backend et PostgreSQL sont démarrés.',
+              );
+              return of(null);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        this.loading.set(false);
+        if (!response) {
+          this.entries.set([]);
+          this.totalEntries.set(0);
+          return;
+        }
+        this.entries.set(response.items);
+        this.totalEntries.set(response.total);
+        this.offset.set(response.offset);
+        this.limit.set(response.limit);
+      });
+  }
 
-    return this.puiStore.entries().filter((entry) => {
-      if (
-        query &&
-        !entry.productLabel.toLowerCase().includes(query) &&
-        !entry.codeUcd.toLowerCase().includes(query)
-      ) {
-        return false;
-      }
-      if (lot && !entry.lotNumber.toLowerCase().includes(lot)) {
-        return false;
-      }
-      if (refDoc && !entry.referenceDoc.toLowerCase().includes(refDoc)) {
-        return false;
-      }
-      if (counterparty && !entry.counterparty.toLowerCase().includes(counterparty)) {
-        return false;
-      }
-      if (c.reason !== 'all' && entry.reason !== c.reason) {
-        return false;
-      }
-      if (c.narcotic === 'only' && !entry.isNarcotic) {
-        return false;
-      }
-      if (c.narcotic === 'exclude' && entry.isNarcotic) {
-        return false;
-      }
-
-      const entryDate = entry.dateTime.slice(0, 10);
-      if (c.dateFrom && entryDate < c.dateFrom) {
-        return false;
-      }
-      if (c.dateTo && entryDate > c.dateTo) {
-        return false;
-      }
-
-      return true;
-    });
-  });
+  ngOnInit(): void {
+    this.fetchEntries();
+  }
 
   protected onCriteriaChange(criteria: EntreeSearchCriteria): void {
     this.criteria.set(criteria);
+  }
+
+  protected onSearch(criteria: EntreeSearchCriteria): void {
+    this.criteria.set(criteria);
+    this.offset.set(0);
+    this.fetchEntries();
+  }
+
+  protected onOffsetChange(newOffset: number): void {
+    this.offset.set(newOffset);
+    this.fetchEntries();
+  }
+
+  private fetchEntries(): void {
+    this.searchTrigger$.next(this.toApiParams(this.criteria(), this.offset(), this.limit()));
+  }
+
+  private toApiParams(
+    c: EntreeSearchCriteria,
+    offset: number,
+    limit: number,
+  ): EntreeCriteriaParams {
+    const parsedNumero = c.numeroEntree.trim() ? Number(c.numeroEntree.trim()) : undefined;
+
+    return {
+      numeroEntree:
+        parsedNumero !== undefined && Number.isInteger(parsedNumero) && parsedNumero > 0
+          ? parsedNumero
+          : undefined,
+      numeroCommande: c.numeroCommande.trim() || undefined,
+      numeroBl: c.referenceDoc.trim() || undefined,
+      fournisseur: c.counterparty.trim() || undefined,
+      produit: c.query.trim() || undefined,
+      numeroLot: c.lotNumber.trim() || undefined,
+      magasin: c.magasin.trim() || undefined,
+      statut: c.statut !== 'all' ? c.statut : undefined,
+      motif: c.reason !== 'all' ? c.reason : undefined,
+      estStupefiant: c.narcotic === 'only' ? true : c.narcotic === 'exclude' ? false : undefined,
+      dateDebut: c.dateFrom || undefined,
+      dateFin: c.dateTo || undefined,
+      offset,
+      limit,
+    };
   }
 }

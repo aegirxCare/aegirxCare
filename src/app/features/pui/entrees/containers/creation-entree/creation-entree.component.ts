@@ -1,19 +1,41 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { PuiStoreService } from '../../../commun/services/pui-store.service';
-import { SkeletonComponent } from '../../../../commun/components/skeleton/skeleton.component';
+import { NarcoticFilter } from '../../components/search-form/search-form.component';
+import {
+  applyEach,
+  form,
+  FormField,
+  FormRoot,
+  min,
+  minLength,
+  required,
+} from '@angular/forms/signals';
+import { FooterSaveAction } from '../../../../commun/components/footer-save-action/footer-save-action.component';
 
-interface DraftEntreeLine {
-  uid: number;
-  productId: string;
-  lotNumber: string;
-  expirationDate: string;
-  quantity: number;
+interface EntreeForm {
+  classification: string;
+  fournisseur: string;
+  magasin: string;
+  commentaire: string;
+  commande: string;
+  motif: string;
+  uniteFonctionnel: string;
+  date: Date | null;
+  ligneEntree: LigneEntree[];
+}
+
+interface LigneEntree {
+  numeroLigne: number;
+  produit: string;
+  quantite: number | null;
+  stockage: string;
+  codeUf: string;
 }
 
 @Component({
   selector: 'app-creation-entree',
-  imports: [RouterLink, SkeletonComponent],
+  imports: [FormField, FormRoot, FooterSaveAction],
   templateUrl: './creation-entree.component.html',
   styleUrl: './creation-entree.component.scss',
 })
@@ -27,75 +49,107 @@ export class CreationEntreeComponent {
   protected readonly reason = signal<string>('Livraison fournisseur');
   protected readonly referenceDoc = signal<string>('');
 
+  entreeModel = signal<EntreeForm>({
+    classification: '',
+    fournisseur: '',
+    magasin: '',
+    commentaire: '',
+    commande: '',
+    motif: '',
+    uniteFonctionnel: '',
+    date: new Date(),
+    ligneEntree: [],
+  });
+
+  entreeForm = form(
+    this.entreeModel,
+    (schemaPath) => {
+      required(schemaPath.fournisseur, { message: 'Le fournisseur est obligatoire.' });
+      required(schemaPath.magasin, { message: 'Le magasin est obligatoire.' });
+      required(schemaPath.motif, { message: 'Le motif est obligatoire.' });
+      required(schemaPath.date, { message: 'La date est obligatoire.' });
+      required(schemaPath.uniteFonctionnel, {
+        message: 'L’unité fonctionnelle est obligatoire.',
+      });
+      required(schemaPath.classification, { message: 'La classification est obligatoire.' });
+      minLength(schemaPath.ligneEntree, 1, {
+        message: 'Au moins une ligne d’entrée doit être renseignée.',
+      });
+
+      applyEach(schemaPath.ligneEntree, (ligne) => {
+        required(ligne.produit, { message: 'Le produit est obligatoire.' });
+        required(ligne.quantite, { message: 'La quantité est obligatoire.' });
+        min(ligne.quantite, 1, { message: 'La quantité doit être au moins égale à 1.' });
+      });
+    },
+    {
+      submission: {
+        action: async (f) => {
+          this.onSubmit(f().value());
+        },
+      },
+    },
+  );
+
   protected readonly reasonOptions = [
-    'Livraison fournisseur',
-    'Réception coffre stupéfiants',
-    'Retour de service (non ouvert)',
+    { id: 1, value: 'Livraison fournisseur' },
+    { id: 2, value: 'Réception coffre stupéfiants' },
+    { id: 3, value: 'Retour de service (non ouvert)' },
   ];
 
-  private nextUid = 2;
+  //Créé par la suite un service qui récupère les unité fonctionnel
+  protected readonly uniteFonctionnelOptions = [
+    { id: 1, value: 'Livraison fournisseur' },
+    { id: 2, value: 'Réception coffre stupéfiants' },
+    { id: 3, value: 'Retour de service (non ouvert)' },
+  ];
 
-  protected readonly lines = signal<DraftEntreeLine[]>([
-    {
-      uid: 1,
-      productId: this.puiStore.stocks()[0]?.id ?? '',
-      lotNumber: '',
-      expirationDate: '',
-      quantity: 10,
-    },
-  ]);
+  //Créé par la suite un service qui récupère les magasins
+  protected readonly magasinOptions = [
+    { id: 1, value: 'Livraison fournisseur' },
+    { id: 2, value: 'Réception coffre stupéfiants' },
+    { id: 3, value: 'Retour de service (non ouvert)' },
+  ];
 
-  protected addLine(): void {
-    const defaultProduct = this.puiStore.stocks()[0]?.id ?? '';
-    this.lines.update((list) => [
-      ...list,
-      {
-        uid: this.nextUid++,
-        productId: defaultProduct,
-        lotNumber: '',
-        expirationDate: '',
-        quantity: 1,
-      },
-    ]);
+  // Créer par la suite un service qui récupere les commandes à réceptionner
+  protected readonly commandeOptions = [
+    { id: 1, value: 'Livraison fournisseur' },
+    { id: 2, value: 'Réception coffre stupéfiants' },
+    { id: 3, value: 'Retour de service (non ouvert)' },
+  ];
+
+  private readonly narcoticLabels: Record<NarcoticFilter, string> = {
+    all: 'Tous les produits',
+    only: 'Stupéfiants uniquement',
+    exclude: 'Hors stupéfiants',
+  };
+
+  protected addNewLigneEntree(): void {
+    this.entreeModel.update((current) => ({
+      ...current,
+      ligneEntree: [
+        ...current.ligneEntree,
+        {
+          numeroLigne: current.ligneEntree.length + 1,
+          produit: '',
+          quantite: 0,
+          stockage: current.magasin,
+          codeUf: current.uniteFonctionnel,
+        },
+      ],
+    }));
   }
 
-  protected removeLine(uid: number): void {
-    this.lines.update((list) => (list.length > 1 ? list.filter((l) => l.uid !== uid) : list));
+  protected removeLigneEntree(index: number): void {
+    this.entreeModel.update((current) => ({
+      ...current,
+      ligneEntree: current.ligneEntree
+        .filter((_, i) => i !== index)
+        .map((ligne, i) => ({ ...ligne, numeroLigne: i + 1 })),
+    }));
   }
 
-  protected updateLine<K extends keyof DraftEntreeLine>(
-    uid: number,
-    key: K,
-    value: DraftEntreeLine[K],
-  ): void {
-    this.lines.update((list) => list.map((l) => (l.uid === uid ? { ...l, [key]: value } : l)));
-  }
-
-  protected onSubmit(event: Event): void {
-    event.preventDefault();
-    let createdAny = false;
-
-    for (const line of this.lines()) {
-      if (!line.productId || line.quantity <= 0) {
-        continue;
-      }
-      const created = this.puiStore.recordMovement({
-        type: 'ENTREE',
-        productId: line.productId,
-        quantity: Number(line.quantity),
-        lotNumber: line.lotNumber,
-        expirationDate: line.expirationDate,
-        counterparty: this.counterparty(),
-        reason: this.reason(),
-        referenceDoc: this.referenceDoc(),
-      });
-      if (created) {
-        createdAny = true;
-      }
-    }
-
-    if (createdAny) {
-      this.router.navigate(['/pui/entrees/recherche']);
-    }
+  onSubmit(value: EntreeForm) {
+    console.log(this.entreeForm().value());
   }
 }

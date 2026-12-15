@@ -4,10 +4,14 @@ import { SkeletonComponent } from '../../../../commun/components/skeleton/skelet
 export type NarcoticFilter = 'all' | 'only' | 'exclude';
 
 export interface EntreeSearchCriteria {
-  query: string;
-  lotNumber: string;
+  numeroEntree: string;
+  numeroCommande: string;
   referenceDoc: string;
   counterparty: string;
+  query: string;
+  lotNumber: string;
+  magasin: string;
+  statut: string;
   reason: string;
   narcotic: NarcoticFilter;
   dateFrom: string;
@@ -15,10 +19,14 @@ export interface EntreeSearchCriteria {
 }
 
 export const INITIAL_ENTREE_SEARCH_CRITERIA: EntreeSearchCriteria = {
-  query: '',
-  lotNumber: '',
+  numeroEntree: '',
+  numeroCommande: '',
   referenceDoc: '',
   counterparty: '',
+  query: '',
+  lotNumber: '',
+  magasin: '',
+  statut: 'all',
   reason: 'all',
   narcotic: 'all',
   dateFrom: '',
@@ -49,6 +57,14 @@ export class SearchFormComponent {
   protected readonly collapse = signal<boolean>(false);
   protected readonly criteria = signal<EntreeSearchCriteria>({ ...INITIAL_ENTREE_SEARCH_CRITERIA });
 
+  protected readonly statutOptions = [
+    { value: 'all', label: 'Tous les statuts' },
+    { value: 'BROUILLON', label: 'Brouillon' },
+    { value: 'PARTIELLE', label: 'Réception partielle' },
+    { value: 'RECEPTIONNEE', label: 'Réceptionnée' },
+    { value: 'ANNULEE', label: 'Annulée' },
+  ];
+
   protected readonly reasonOptions = [
     { value: 'all', label: 'Tous les motifs' },
     { value: 'Livraison fournisseur', label: 'Livraison fournisseur' },
@@ -66,11 +82,21 @@ export class SearchFormComponent {
     const c = this.criteria();
     const items: ActiveCriterionBadge[] = [];
 
-    if (c.query.trim()) {
-      items.push({ key: 'query', label: 'Produit / UCD', value: c.query.trim() });
+    if (c.numeroEntree.trim()) {
+      items.push({
+        key: 'numeroEntree',
+        label: 'N° entrée',
+        value: c.numeroEntree.trim(),
+        mono: true,
+      });
     }
-    if (c.lotNumber.trim()) {
-      items.push({ key: 'lotNumber', label: 'N° de lot', value: c.lotNumber.trim(), mono: true });
+    if (c.numeroCommande.trim()) {
+      items.push({
+        key: 'numeroCommande',
+        label: 'N° commande',
+        value: c.numeroCommande.trim(),
+        mono: true,
+      });
     }
     if (c.referenceDoc.trim()) {
       items.push({
@@ -82,6 +108,19 @@ export class SearchFormComponent {
     }
     if (c.counterparty.trim()) {
       items.push({ key: 'counterparty', label: 'Fournisseur', value: c.counterparty.trim() });
+    }
+    if (c.query.trim()) {
+      items.push({ key: 'query', label: 'Produit / UCD', value: c.query.trim() });
+    }
+    if (c.lotNumber.trim()) {
+      items.push({ key: 'lotNumber', label: 'N° de lot', value: c.lotNumber.trim(), mono: true });
+    }
+    if (c.magasin.trim()) {
+      items.push({ key: 'magasin', label: 'Magasin', value: c.magasin.trim() });
+    }
+    if (c.statut !== 'all') {
+      const label = this.statutOptions.find((o) => o.value === c.statut)?.label ?? c.statut;
+      items.push({ key: 'statut', label: 'Statut', value: label });
     }
     if (c.reason !== 'all') {
       items.push({ key: 'reason', label: 'Motif', value: c.reason });
