@@ -1,34 +1,37 @@
+export interface LigneEntreeDto {
+  id: number;
+  numeroLigne: number;
+  produitId: number;
+  produitCodeUcd: string | null;
+  produitDci: string | null;
+  produitLibelleTallman: string | null;
+  produitUnite: string | null;
+  quantite: number;
+  stockage: string | null;
+  codeUf: string | null;
+  deleted: boolean;
+}
+
 export interface EntreeDto {
   id: number;
   numeroEntree: number;
   dateEntree: string;
-  numeroBl: string | null;
-  motif: string;
-  commandeId: number | null;
-  numeroCommande: string | null;
   fournisseur: string;
+  motif: string;
   magasin: string | null;
   uf: string | null;
-  transporteur: string | null;
   commentaire: string | null;
   statut: string;
-  ejCreation: string;
   createdAt: string;
   createdBy: string | null;
-  updatedAt: string | null;
-  updatedBy: string | null;
-  verrouUti: string | null;
-  verrouDate: string | null;
   deleted: boolean;
+  lignesEntree?: LigneEntreeDto[];
 }
 
 export interface EntreeCriteriaParams {
   numeroEntree?: number;
-  numeroCommande?: string;
-  numeroBl?: string;
   fournisseur?: string;
   produit?: string;
-  numeroLot?: string;
   magasin?: string;
   uf?: string;
   motif?: string;
@@ -46,4 +49,46 @@ export interface EntreeSearchResponse {
   total: number;
   offset: number;
   limit: number;
+}
+
+export interface CreateLigneEntreePayload {
+  id?: number | null;
+  numeroLigne: number;
+  produitId?: number | null;
+  produitCodeUcd?: string | null;
+  produitDci?: string | null;
+  quantite: number;
+  stockage: string | null;
+  codeUf: string | null;
+}
+
+export interface CreateEntreePayload {
+  dateEntree: string | null;
+  fournisseur: string;
+  motif: string;
+  magasin: string | null;
+  uf: string | null;
+  commentaire: string | null;
+  statut: string;
+  createdBy?: string | null;
+  lignesEntree: CreateLigneEntreePayload[];
+}
+
+export interface EntreeForm {
+  classification: string;
+  fournisseur: string;
+  magasin: string;
+  commentaire: string;
+  motif: string;
+  uniteFonctionnel: string;
+  date: Date | string | null;
+  ligneEntree: LigneEntree[];
+}
+
+export interface LigneEntree {
+  numeroLigne: number;
+  produit: string;
+  quantite: number | null;
+  stockage: string;
+  codeUf: string;
 }

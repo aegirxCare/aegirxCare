@@ -1,4 +1,13 @@
 <form class="space-y-5" [formRoot]="entreeForm">
+  @if (errorMessage()) {
+    <div
+      role="alert"
+      class="px-4 py-3 rounded-box border border-error/30 bg-error/10 text-xs text-error"
+    >
+      {{ errorMessage() }}
+    </div>
+  }
+
   <section
     class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
     aria-label="Entête de la nouvelle entrée"
@@ -7,8 +16,9 @@
       <h2 class="text-xs font-semibold text-base-content">Entête du bon d’entrée</h2>
     </div>
 
-    <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="space-y-1">
+    <div class="p-4 grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="space-y-1">
         <label for="ce-fournisseur" class="block text-[11px] font-medium text-base-content/70">
           Fournisseur
         </label>
@@ -32,22 +42,6 @@
       </div>
 
       <div class="space-y-1">
-        <label for="ce-commande" class="block text-[11px] font-medium text-base-content/70">
-          Commande
-        </label>
-        <select
-          [formField]="entreeForm.commande"
-          id="ce-commande"
-          class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
-        >
-          <option value="">Hors commande</option>
-          @for (commande of commandeOptions; track commande.id) {
-            <option [value]="commande.id">{{ commande.value }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="space-y-1">
         <label for="ce-magasin" class="block text-[11px] font-medium text-base-content/70">
           Magasin
         </label>
@@ -58,8 +52,8 @@
           [class.select-error]="entreeForm.magasin().touched() && entreeForm.magasin().invalid()"
         >
           <option value="" disabled>Sélectionner un magasin…</option>
-          @for (magasin of magasinOptions; track magasin.id) {
-            <option [value]="magasin.id">{{ magasin.value }}</option>
+          @for (magasin of magasinOptions; track magasin.value) {
+            <option [value]="magasin.value">{{ magasin.label }}</option>
           }
         </select>
         @if (entreeForm.magasin().touched() && entreeForm.magasin().invalid()) {
@@ -82,8 +76,8 @@
           [class.select-error]="entreeForm.motif().touched() && entreeForm.motif().invalid()"
         >
           <option value="" disabled>Sélectionner un motif…</option>
-          @for (reason of reasonOptions; track reason.id) {
-            <option [value]="reason.id">{{ reason.value }}</option>
+          @for (reason of reasonOptions; track reason.value) {
+            <option [value]="reason.value">{{ reason.label }}</option>
           }
         </select>
         @if (entreeForm.motif().touched() && entreeForm.motif().invalid()) {
@@ -131,8 +125,8 @@
           "
         >
           <option value="" disabled>Sélectionner une UF…</option>
-          @for (unite of uniteFonctionnelOptions; track unite.id) {
-            <option [value]="unite.id">{{ unite.value }}</option>
+          @for (unite of uniteFonctionnelOptions; track unite.value) {
+            <option [value]="unite.value">{{ unite.label }}</option>
           }
         </select>
         @if (entreeForm.uniteFonctionnel().touched() && entreeForm.uniteFonctionnel().invalid()) {
@@ -144,7 +138,7 @@
         }
       </div>
 
-      <div class="space-y-1 sm:col-span-2 lg:col-span-2">
+      <div class="space-y-1">
         <label for="ce-classification" class="block text-[11px] font-medium text-base-content/70">
           Classification
         </label>
@@ -169,17 +163,18 @@
           </ul>
         }
       </div>
+      </div>
 
-      <div class="space-y-1 sm:col-span-2 lg:col-span-4">
+      <div class="flex flex-col space-y-1">
         <label for="ce-commentaire" class="block text-[11px] font-medium text-base-content/70">
           Commentaire
         </label>
         <textarea
           [formField]="entreeForm.commentaire"
           id="ce-commentaire"
-          rows="3"
+          rows="4"
           placeholder="Remarques sur la réception…"
-          class="textarea textarea-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none resize-y"
+          class="textarea textarea-sm w-full flex-1 min-h-24 bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none resize-y"
         ></textarea>
       </div>
     </div>
@@ -235,17 +230,17 @@
       </div>
     } @else {
       <div class="divide-y divide-base-300">
-        @for (ligne of entreeForm.ligneEntree; track ligne; let i = $index) {
+        @for (item of reversedLignes(); track item.ligne; let i = $index) {
           <div class="p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="badge badge-xs badge-ghost border-base-300 font-mono">
-                Ligne #{{ i + 1 }}
+                Ligne #{{ item.index + 1 }}
               </span>
 
               <button
                 type="button"
                 class="btn btn-ghost btn-xs gap-1 text-base-content/60 hover:text-error"
-                (click)="removeLigneEntree(i)"
+                (click)="removeLigneEntree(item.index)"
               >
                 <svg
                   width="12"
@@ -275,16 +270,18 @@
                   Produit
                 </label>
                 <input
-                  [formField]="ligne.produit"
+                  [formField]="item.ligne.produit"
                   [id]="'ce-ligne-produit-' + i"
                   type="text"
                   placeholder="DCI, libellé ou code UCD…"
                   class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
-                  [class.input-error]="ligne.produit().touched() && ligne.produit().invalid()"
+                  [class.input-error]="
+                    item.ligne.produit().touched() && item.ligne.produit().invalid()
+                  "
                 />
-                @if (ligne.produit().touched() && ligne.produit().invalid()) {
+                @if (item.ligne.produit().touched() && item.ligne.produit().invalid()) {
                   <ul class="error-list text-[11px] text-error space-y-0.5">
-                    @for (error of ligne.produit().errors(); track error) {
+                    @for (error of item.ligne.produit().errors(); track error) {
                       <li>{{ error.message }}</li>
                     }
                   </ul>
@@ -299,13 +296,13 @@
                   Magasin / Stockage
                 </label>
                 <select
-                  [formField]="ligne.stockage"
+                  [formField]="item.ligne.stockage"
                   [id]="'ce-ligne-stockage-' + i"
                   class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
                 >
                   <option value="">Identique à l’entête</option>
-                  @for (magasin of magasinOptions; track magasin.id) {
-                    <option [value]="magasin.id">{{ magasin.value }}</option>
+                  @for (magasin of magasinOptions; track magasin.value) {
+                    <option [value]="magasin.value">{{ magasin.label }}</option>
                   }
                 </select>
               </div>
@@ -318,13 +315,13 @@
                   Unité fonctionnelle
                 </label>
                 <select
-                  [formField]="ligne.codeUf"
+                  [formField]="item.ligne.codeUf"
                   [id]="'ce-ligne-uf-' + i"
                   class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
                 >
                   <option value="">Identique à l’entête</option>
-                  @for (unite of uniteFonctionnelOptions; track unite.id) {
-                    <option [value]="unite.id">{{ unite.value }}</option>
+                  @for (unite of uniteFonctionnelOptions; track unite.value) {
+                    <option [value]="unite.value">{{ unite.label }}</option>
                   }
                 </select>
               </div>
@@ -337,16 +334,18 @@
                   Quantité
                 </label>
                 <input
-                  [formField]="ligne.quantite"
+                  [formField]="item.ligne.quantite"
                   [id]="'ce-ligne-quantite-' + i"
                   type="number"
                   placeholder="Ex. 10"
                   class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
-                  [class.input-error]="ligne.quantite().touched() && ligne.quantite().invalid()"
+                  [class.input-error]="
+                    item.ligne.quantite().touched() && item.ligne.quantite().invalid()
+                  "
                 />
-                @if (ligne.quantite().touched() && ligne.quantite().invalid()) {
+                @if (item.ligne.quantite().touched() && item.ligne.quantite().invalid()) {
                   <ul class="error-list text-[11px] text-error space-y-0.5">
-                    @for (error of ligne.quantite().errors(); track error) {
+                    @for (error of item.ligne.quantite().errors(); track error) {
                       <li>{{ error.message }}</li>
                     }
                   </ul>

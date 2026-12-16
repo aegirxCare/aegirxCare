@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { SkeletonComponent } from '../../../../commun/components/skeleton/skeleton.component';
 import { EntreeDto } from '../../models/entree.models';
-import { EntreeApiService } from '../../services/entree-api.service';
+import { EntreeService } from '../../services/entree.service';
 
 @Component({
   selector: 'app-consultation-entree',
@@ -15,10 +15,10 @@ import { EntreeApiService } from '../../services/entree-api.service';
 })
 export class ConsultationEntreeComponent {
   private readonly route = inject(ActivatedRoute);
-  private readonly entreeApi = inject(EntreeApiService);
+  private readonly entreeApi = inject(EntreeService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly loading = signal<boolean>(true);
+  protected readonly loading = signal<boolean>(false);
   protected readonly entree = signal<EntreeDto | undefined>(undefined);
 
   constructor() {

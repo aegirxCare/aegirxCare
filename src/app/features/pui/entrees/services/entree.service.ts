@@ -1,10 +1,15 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EntreeCriteriaParams, EntreeDto, EntreeSearchResponse } from '../models/entree.models';
+import {
+  CreateEntreePayload,
+  EntreeCriteriaParams,
+  EntreeDto,
+  EntreeSearchResponse,
+} from '../models/entree.models';
 
 @Injectable({ providedIn: 'root' })
-export class EntreeApiService {
+export class EntreeService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/pui/entree';
 
@@ -23,5 +28,13 @@ export class EntreeApiService {
 
   getById(id: number): Observable<EntreeDto> {
     return this.http.get<EntreeDto>(`${this.baseUrl}/${id}`);
+  }
+
+  save(entree: CreateEntreePayload): Observable<EntreeDto> {
+    return this.http.post<EntreeDto>(`${this.baseUrl}/nouveau`, entree);
+  }
+
+  update(id: number, entree: CreateEntreePayload): Observable<EntreeDto> {
+    return this.http.put<EntreeDto>(`${this.baseUrl}/${id}`, entree);
   }
 }

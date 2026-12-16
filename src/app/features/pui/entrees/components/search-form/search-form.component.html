@@ -76,39 +76,6 @@
           </div>
 
           <div class="space-y-1">
-            <label
-              for="sf-numero-commande"
-              class="block text-[11px] font-medium text-base-content/70"
-            >
-              N° de commande
-            </label>
-            <input
-              id="sf-numero-commande"
-              name="numeroCommande"
-              type="text"
-              placeholder="Ex. CMD-2026-0042"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
-              [value]="criteria().numeroCommande"
-              (input)="updateField('numeroCommande', $any($event.target).value)"
-            />
-          </div>
-
-          <div class="space-y-1">
-            <label for="sf-ref" class="block text-[11px] font-medium text-base-content/70">
-              N° BL / Document
-            </label>
-            <input
-              id="sf-ref"
-              name="referenceDoc"
-              type="text"
-              placeholder="Ex. BL-2026-8841"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
-              [value]="criteria().referenceDoc"
-              (input)="updateField('referenceDoc', $any($event.target).value)"
-            />
-          </div>
-
-          <div class="space-y-1">
             <label for="sf-counterparty" class="block text-[11px] font-medium text-base-content/70">
               Fournisseur / Origine
             </label>
@@ -139,21 +106,6 @@
           </div>
 
           <div class="space-y-1">
-            <label for="sf-lot" class="block text-[11px] font-medium text-base-content/70">
-              N° de lot
-            </label>
-            <input
-              id="sf-lot"
-              name="lotNumber"
-              type="text"
-              placeholder="Ex. LOT-26A14"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
-              [value]="criteria().lotNumber"
-              (input)="updateField('lotNumber', $any($event.target).value)"
-            />
-          </div>
-
-          <div class="space-y-1">
             <label for="sf-magasin" class="block text-[11px] font-medium text-base-content/70">
               Magasin
             </label>
@@ -165,6 +117,21 @@
               class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
               [value]="criteria().magasin"
               (input)="updateField('magasin', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-uf" class="block text-[11px] font-medium text-base-content/70">
+              Unité fonctionnelle
+            </label>
+            <input
+              id="sf-uf"
+              name="uf"
+              type="text"
+              placeholder="Ex. UF-PHARM"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().uf"
+              (input)="updateField('uf', $any($event.target).value)"
             />
           </div>
 

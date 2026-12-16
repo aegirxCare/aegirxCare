@@ -8,7 +8,7 @@ import {
 } from '../../components/search-form/search-form.component';
 import { ResultComponent } from '../../components/result/result.component';
 import { EntreeCriteriaParams, EntreeDto } from '../../models/entree.models';
-import { EntreeApiService } from '../../services/entree-api.service';
+import { EntreeService } from '../../services/entree.service';
 
 @Component({
   selector: 'app-recherche',
@@ -17,7 +17,7 @@ import { EntreeApiService } from '../../services/entree-api.service';
   styleUrl: './recherche.component.scss',
 })
 export class RechercheComponent implements OnInit {
-  private readonly entreeApi = inject(EntreeApiService);
+  private readonly entreeApi = inject(EntreeService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly searchTrigger$ = new Subject<EntreeCriteriaParams>();
@@ -99,12 +99,10 @@ export class RechercheComponent implements OnInit {
         parsedNumero !== undefined && Number.isInteger(parsedNumero) && parsedNumero > 0
           ? parsedNumero
           : undefined,
-      numeroCommande: c.numeroCommande.trim() || undefined,
-      numeroBl: c.referenceDoc.trim() || undefined,
       fournisseur: c.counterparty.trim() || undefined,
       produit: c.query.trim() || undefined,
-      numeroLot: c.lotNumber.trim() || undefined,
       magasin: c.magasin.trim() || undefined,
+      uf: c.uf.trim() || undefined,
       statut: c.statut !== 'all' ? c.statut : undefined,
       motif: c.reason !== 'all' ? c.reason : undefined,
       estStupefiant: c.narcotic === 'only' ? true : c.narcotic === 'exclude' ? false : undefined,
