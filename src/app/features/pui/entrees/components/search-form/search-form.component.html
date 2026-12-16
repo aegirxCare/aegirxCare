@@ -57,47 +57,21 @@
       <form class="p-4 space-y-4" (submit)="onSubmit($event)">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="space-y-1">
-            <label for="sf-query" class="block text-[11px] font-medium text-base-content/70">
-              Produit / Code UCD
+            <label
+              for="sf-numero-entree"
+              class="block text-[11px] font-medium text-base-content/70"
+            >
+              N° d’entrée
             </label>
             <input
-              id="sf-query"
-              name="query"
-              type="text"
-              placeholder="DCI, libellé ou code UCD…"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
-              [value]="criteria().query"
-              (input)="updateField('query', $any($event.target).value)"
-            />
-          </div>
-
-          <div class="space-y-1">
-            <label for="sf-lot" class="block text-[11px] font-medium text-base-content/70">
-              N° de lot
-            </label>
-            <input
-              id="sf-lot"
-              name="lotNumber"
-              type="text"
-              placeholder="Ex. LOT-26A14"
+              id="sf-numero-entree"
+              name="numeroEntree"
+              type="number"
+              min="1"
+              placeholder="Ex. 1001"
               class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
-              [value]="criteria().lotNumber"
-              (input)="updateField('lotNumber', $any($event.target).value)"
-            />
-          </div>
-
-          <div class="space-y-1">
-            <label for="sf-ref" class="block text-[11px] font-medium text-base-content/70">
-              N° BL / Document
-            </label>
-            <input
-              id="sf-ref"
-              name="referenceDoc"
-              type="text"
-              placeholder="Ex. BL-2026-8841"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
-              [value]="criteria().referenceDoc"
-              (input)="updateField('referenceDoc', $any($event.target).value)"
+              [value]="criteria().numeroEntree"
+              (input)="updateField('numeroEntree', $any($event.target).value)"
             />
           </div>
 
@@ -114,6 +88,68 @@
               [value]="criteria().counterparty"
               (input)="updateField('counterparty', $any($event.target).value)"
             />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-query" class="block text-[11px] font-medium text-base-content/70">
+              Produit / Code UCD
+            </label>
+            <input
+              id="sf-query"
+              name="query"
+              type="text"
+              placeholder="DCI, libellé ou code UCD…"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().query"
+              (input)="updateField('query', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-magasin" class="block text-[11px] font-medium text-base-content/70">
+              Magasin
+            </label>
+            <input
+              id="sf-magasin"
+              name="magasin"
+              type="text"
+              placeholder="Ex. PUI Centrale"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().magasin"
+              (input)="updateField('magasin', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-uf" class="block text-[11px] font-medium text-base-content/70">
+              Unité fonctionnelle
+            </label>
+            <input
+              id="sf-uf"
+              name="uf"
+              type="text"
+              placeholder="Ex. UF-PHARM"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().uf"
+              (input)="updateField('uf', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="sf-statut" class="block text-[11px] font-medium text-base-content/70">
+              Statut
+            </label>
+            <select
+              id="sf-statut"
+              name="statut"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="criteria().statut"
+              (change)="updateField('statut', $any($event.target).value)"
+            >
+              @for (opt of statutOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
           </div>
 
           <div class="space-y-1">

@@ -4,10 +4,12 @@ import { SkeletonComponent } from '../../../../commun/components/skeleton/skelet
 export type NarcoticFilter = 'all' | 'only' | 'exclude';
 
 export interface EntreeSearchCriteria {
-  query: string;
-  lotNumber: string;
-  referenceDoc: string;
+  numeroEntree: string;
   counterparty: string;
+  query: string;
+  magasin: string;
+  uf: string;
+  statut: string;
   reason: string;
   narcotic: NarcoticFilter;
   dateFrom: string;
@@ -15,10 +17,12 @@ export interface EntreeSearchCriteria {
 }
 
 export const INITIAL_ENTREE_SEARCH_CRITERIA: EntreeSearchCriteria = {
-  query: '',
-  lotNumber: '',
-  referenceDoc: '',
+  numeroEntree: '',
   counterparty: '',
+  query: '',
+  magasin: '',
+  uf: '',
+  statut: 'all',
   reason: 'all',
   narcotic: 'all',
   dateFrom: '',
@@ -49,6 +53,14 @@ export class SearchFormComponent {
   protected readonly collapse = signal<boolean>(false);
   protected readonly criteria = signal<EntreeSearchCriteria>({ ...INITIAL_ENTREE_SEARCH_CRITERIA });
 
+  protected readonly statutOptions = [
+    { value: 'all', label: 'Tous les statuts' },
+    { value: 'BROUILLON', label: 'Brouillon' },
+    { value: 'PARTIELLE', label: 'Réception partielle' },
+    { value: 'RECEPTIONNEE', label: 'Réceptionnée' },
+    { value: 'ANNULEE', label: 'Annulée' },
+  ];
+
   protected readonly reasonOptions = [
     { value: 'all', label: 'Tous les motifs' },
     { value: 'Livraison fournisseur', label: 'Livraison fournisseur' },
@@ -63,41 +75,53 @@ export class SearchFormComponent {
   };
 
   protected readonly activeCriteria = computed<ActiveCriterionBadge[]>(() => {
-    const c = this.criteria();
+    const criteria = this.criteria();
     const items: ActiveCriterionBadge[] = [];
 
-    if (c.query.trim()) {
-      items.push({ key: 'query', label: 'Produit / UCD', value: c.query.trim() });
-    }
-    if (c.lotNumber.trim()) {
-      items.push({ key: 'lotNumber', label: 'N° de lot', value: c.lotNumber.trim(), mono: true });
-    }
-    if (c.referenceDoc.trim()) {
+    if (criteria.numeroEntree.trim()) {
       items.push({
-        key: 'referenceDoc',
-        label: 'N° BL / Doc',
-        value: c.referenceDoc.trim(),
+        key: 'numeroEntree',
+        label: 'N° entrée',
+        value: criteria.numeroEntree.trim(),
         mono: true,
       });
     }
-    if (c.counterparty.trim()) {
-      items.push({ key: 'counterparty', label: 'Fournisseur', value: c.counterparty.trim() });
+    if (criteria.counterparty.trim()) {
+      items.push({
+        key: 'counterparty',
+        label: 'Fournisseur',
+        value: criteria.counterparty.trim(),
+      });
     }
-    if (c.reason !== 'all') {
-      items.push({ key: 'reason', label: 'Motif', value: c.reason });
+    if (criteria.query.trim()) {
+      items.push({ key: 'query', label: 'Produit / UCD', value: criteria.query.trim() });
     }
-    if (c.narcotic !== 'all') {
+    if (criteria.magasin.trim()) {
+      items.push({ key: 'magasin', label: 'Magasin', value: criteria.magasin.trim() });
+    }
+    if (criteria.uf.trim()) {
+      items.push({ key: 'uf', label: 'UF', value: criteria.uf.trim(), mono: true });
+    }
+    if (criteria.statut !== 'all') {
+      const label =
+        this.statutOptions.find((o) => o.value === criteria.statut)?.label ?? criteria.statut;
+      items.push({ key: 'statut', label: 'Statut', value: label });
+    }
+    if (criteria.reason !== 'all') {
+      items.push({ key: 'reason', label: 'Motif', value: criteria.reason });
+    }
+    if (criteria.narcotic !== 'all') {
       items.push({
         key: 'narcotic',
         label: 'Classification',
-        value: this.narcoticLabels[c.narcotic],
+        value: this.narcoticLabels[criteria.narcotic],
       });
     }
-    if (c.dateFrom) {
-      items.push({ key: 'dateFrom', label: 'Du', value: c.dateFrom, mono: true });
+    if (criteria.dateFrom) {
+      items.push({ key: 'dateFrom', label: 'Du', value: criteria.dateFrom, mono: true });
     }
-    if (c.dateTo) {
-      items.push({ key: 'dateTo', label: 'Au', value: c.dateTo, mono: true });
+    if (criteria.dateTo) {
+      items.push({ key: 'dateTo', label: 'Au', value: criteria.dateTo, mono: true });
     }
 
     return items;
@@ -131,7 +155,6 @@ export class SearchFormComponent {
     const empty: EntreeSearchCriteria = { ...INITIAL_ENTREE_SEARCH_CRITERIA };
     this.criteria.set(empty);
     this.criteriaChange.emit(empty);
-    this.searched.emit(empty);
   }
 
   protected onSubmit(event: Event): void {

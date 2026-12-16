@@ -1,10 +1,18 @@
 <div>
   <app-search-form
     [loading]="loading()"
-    [resultCount]="filteredEntries().length"
+    [resultCount]="totalEntries()"
     (criteriaChange)="onCriteriaChange($event)"
-    (searched)="onCriteriaChange($event)"
+    (searched)="onSearch($event)"
   />
 
-  <app-result [loading]="loading()" [entries]="filteredEntries()" [totalCount]="totalEntries()" />
+  <app-result
+    [loading]="loading()"
+    [entries]="entries()"
+    [totalCount]="totalEntries()"
+    [offset]="offset()"
+    [limit]="limit()"
+    [errorMessage]="errorMessage()"
+    (offsetChange)="onOffsetChange($event)"
+  />
 </div>

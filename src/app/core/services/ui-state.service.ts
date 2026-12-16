@@ -22,7 +22,7 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class UiStateService {
-  readonly theme = signal<ThemeMode>('light');
+  readonly theme = signal<ThemeMode>('dark');
   readonly density = signal<DensityMode>('standard');
   readonly sidebarCollapsed = signal<boolean>(false);
   readonly isLocked = signal<boolean>(false);
