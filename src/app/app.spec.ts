@@ -17,12 +17,13 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render the AegirxCare shell and sticky patient banner', async () => {
+  it('should render the AegirxCare shell and main workspace', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('AegirxCare');
-    expect(compiled.querySelector('section[aria-label="Bandeau d’identité patient"]')).toBeTruthy();
+    expect(compiled.querySelector('app-header')).toBeTruthy();
+    expect(compiled.querySelector('main#main-workspace')).toBeTruthy();
   });
 });
