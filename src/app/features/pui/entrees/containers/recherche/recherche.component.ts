@@ -29,7 +29,7 @@ export class RechercheComponent implements OnInit {
   protected readonly entries = signal<EntreeDto[]>([]);
   protected readonly totalEntries = signal<number>(0);
   protected readonly offset = signal<number>(0);
-  protected readonly limit = signal<number>(20);
+  protected readonly limit = signal<number>(15);
 
   constructor() {
     this.searchTrigger$

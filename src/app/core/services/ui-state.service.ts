@@ -16,13 +16,11 @@ import {
   PrescriptionOrder,
   PuiQueueItem,
   SemanticTone,
-  ThemeMode,
   ToastMessage,
 } from '../models/clinical.models';
 
 @Injectable({ providedIn: 'root' })
 export class UiStateService {
-  readonly theme = signal<ThemeMode>('dark');
   readonly density = signal<DensityMode>('standard');
   readonly sidebarCollapsed = signal<boolean>(false);
   readonly isLocked = signal<boolean>(false);
@@ -63,26 +61,9 @@ export class UiStateService {
   constructor() {
     effect(() => {
       if (typeof document !== 'undefined') {
-        document.documentElement.setAttribute('data-theme', this.theme());
-      }
-    });
-
-    effect(() => {
-      if (typeof document !== 'undefined') {
         document.documentElement.setAttribute('data-density', this.density());
       }
     });
-  }
-
-  toggleTheme(): void {
-    const next: ThemeMode = this.theme() === 'light' ? 'dark' : 'light';
-    this.theme.set(next);
-    this.showToast(
-      next === 'dark'
-        ? 'Mode sombre de garde actif (faible éblouissement).'
-        : 'Mode clair clinique actif.',
-      'info',
-    );
   }
 
   setDensity(mode: DensityMode): void {

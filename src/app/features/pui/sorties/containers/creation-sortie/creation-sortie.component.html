@@ -1,0 +1,362 @@
+<form class="space-y-5" [formRoot]="sortieForm">
+  @if (errorMessage()) {
+    <div
+      role="alert"
+      class="px-4 py-3 rounded-box border border-error/30 bg-error/10 text-xs text-error"
+    >
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <section
+    class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+    aria-label="Entête de la nouvelle sortie"
+  >
+    <div class="px-4 py-2.5 bg-base-200/40 border-b border-base-300">
+      <h2 class="text-xs font-semibold text-base-content">Entête du bon de sortie</h2>
+    </div>
+
+    <div class="p-4 grid grid-cols-1 lg:grid-cols-4 gap-3">
+      <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class="space-y-1">
+          <label for="cs-fournisseur" class="block text-[11px] font-medium text-base-content/70">
+            Destinataire / Service
+          </label>
+          <input
+            [formField]="sortieForm.fournisseur"
+            id="cs-fournisseur"
+            type="text"
+            placeholder="Ex. Service Cardiologie…"
+            class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [class.input-error]="
+              sortieForm.fournisseur().touched() && sortieForm.fournisseur().invalid()
+            "
+          />
+          @if (sortieForm.fournisseur().touched() && sortieForm.fournisseur().invalid()) {
+            <ul class="error-list text-[11px] text-error space-y-0.5">
+              @for (error of sortieForm.fournisseur().errors(); track error) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label for="cs-magasin" class="block text-[11px] font-medium text-base-content/70">
+            Magasin
+          </label>
+          <select
+            [formField]="sortieForm.magasin"
+            id="cs-magasin"
+            class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [class.select-error]="sortieForm.magasin().touched() && sortieForm.magasin().invalid()"
+          >
+            <option value="" disabled>Sélectionner un magasin…</option>
+            @for (magasin of magasinOptions; track magasin.value) {
+              <option [value]="magasin.value">{{ magasin.label }}</option>
+            }
+          </select>
+          @if (sortieForm.magasin().touched() && sortieForm.magasin().invalid()) {
+            <ul class="error-list text-[11px] text-error space-y-0.5">
+              @for (error of sortieForm.magasin().errors(); track error) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label for="cs-motif" class="block text-[11px] font-medium text-base-content/70">
+            Motif de sortie
+          </label>
+          <select
+            [formField]="sortieForm.motif"
+            id="cs-motif"
+            class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [class.select-error]="sortieForm.motif().touched() && sortieForm.motif().invalid()"
+          >
+            <option value="" disabled>Sélectionner un motif…</option>
+            @for (reason of reasonOptions; track reason.value) {
+              <option [value]="reason.value">{{ reason.label }}</option>
+            }
+          </select>
+          @if (sortieForm.motif().touched() && sortieForm.motif().invalid()) {
+            <ul class="error-list text-[11px] text-error space-y-0.5">
+              @for (error of sortieForm.motif().errors(); track error) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label for="cs-date" class="block text-[11px] font-medium text-base-content/70">
+            Date de sortie
+          </label>
+          <input
+            [formField]="sortieForm.date"
+            id="cs-date"
+            type="date"
+            class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+            [class.input-error]="sortieForm.date().touched() && sortieForm.date().invalid()"
+          />
+          @if (sortieForm.date().touched() && sortieForm.date().invalid()) {
+            <ul class="error-list text-[11px] text-error space-y-0.5">
+              @for (error of sortieForm.date().errors(); track error) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label
+            for="cs-unite-fonctionnel"
+            class="block text-[11px] font-medium text-base-content/70"
+          >
+            Unité fonctionnelle
+          </label>
+          <select
+            [formField]="sortieForm.uniteFonctionnel"
+            id="cs-unite-fonctionnel"
+            class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [class.select-error]="
+              sortieForm.uniteFonctionnel().touched() && sortieForm.uniteFonctionnel().invalid()
+            "
+          >
+            <option value="" disabled>Sélectionner une UF…</option>
+            @for (unite of uniteFonctionnelOptions; track unite.value) {
+              <option [value]="unite.value">{{ unite.label }}</option>
+            }
+          </select>
+          @if (sortieForm.uniteFonctionnel().touched() && sortieForm.uniteFonctionnel().invalid()) {
+            <ul class="error-list text-[11px] text-error space-y-0.5">
+              @for (error of sortieForm.uniteFonctionnel().errors(); track error) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label for="cs-classification" class="block text-[11px] font-medium text-base-content/70">
+            Classification
+          </label>
+          <select
+            [formField]="sortieForm.classification"
+            id="cs-classification"
+            class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [class.select-error]="
+              sortieForm.classification().touched() && sortieForm.classification().invalid()
+            "
+          >
+            <option value="" disabled>Sélectionner une classification…</option>
+            <option value="all">Tous les produits</option>
+            <option value="only">Stupéfiants uniquement</option>
+            <option value="exclude">Hors stupéfiants</option>
+          </select>
+          @if (sortieForm.classification().touched() && sortieForm.classification().invalid()) {
+            <ul class="error-list text-[11px] text-error space-y-0.5">
+              @for (error of sortieForm.classification().errors(); track error) {
+                <li>{{ error.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-col space-y-1">
+        <label for="cs-commentaire" class="block text-[11px] font-medium text-base-content/70">
+          Commentaire
+        </label>
+        <textarea
+          [formField]="sortieForm.commentaire"
+          id="cs-commentaire"
+          rows="4"
+          placeholder="Remarques sur la dispensation…"
+          class="textarea textarea-sm w-full flex-1 min-h-24 bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none resize-y"
+        ></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+    aria-label="Lignes de produits du bon de sortie"
+  >
+    <div
+      class="px-4 py-2.5 bg-base-200/40 border-b border-base-300 flex flex-wrap items-center justify-between gap-2"
+    >
+      <div class="flex items-center gap-2">
+        <h2 class="text-xs font-semibold text-base-content">Lignes de produits du bon de sortie</h2>
+        <span class="badge badge-xs badge-neutral font-mono">
+          {{ sortieForm.ligneSortie.length }}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-xs btn-neutral gap-1 font-medium"
+        (click)="addNewLigneSortie()"
+      >
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M8 3V13M3 8H13" stroke-linecap="round" />
+        </svg>
+        <span>Ajouter une ligne</span>
+      </button>
+    </div>
+
+    @if (sortieForm.ligneSortie().touched() && sortieForm.ligneSortie().invalid()) {
+      <div class="px-4 pt-3">
+        <ul class="error-list text-[11px] text-error space-y-0.5">
+          @for (error of sortieForm.ligneSortie().errors(); track error) {
+            <li>{{ error.message }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (sortieForm.ligneSortie.length === 0) {
+      <div class="p-8 text-center text-xs text-base-content/55">
+        Aucune ligne de produit ajoutée. Cliquez sur « Ajouter une ligne » pour commencer.
+      </div>
+    } @else {
+      <div class="divide-y divide-base-300">
+        @for (item of reversedLignes(); track item.ligne; let i = $index) {
+          <div class="p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="badge badge-xs badge-ghost border-base-300 font-mono">
+                Ligne #{{ item.index + 1 }}
+              </span>
+
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs gap-1 text-base-content/60 hover:text-error"
+                (click)="removeLigneSortie(item.index)"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 4.5H13M6 4.5V3H10V4.5M5 4.5V12.5C5 13 5.5 13.5 6 13.5H10C10.5 13.5 11 13 11 12.5V4.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>Supprimer</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="space-y-1">
+                <label
+                  [attr.for]="'cs-ligne-produit-' + i"
+                  class="block text-[11px] font-medium text-base-content/70"
+                >
+                  Produit
+                </label>
+                <input
+                  [formField]="item.ligne.produit"
+                  [id]="'cs-ligne-produit-' + i"
+                  type="text"
+                  placeholder="DCI, libellé ou code UCD…"
+                  class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+                  [class.input-error]="
+                    item.ligne.produit().touched() && item.ligne.produit().invalid()
+                  "
+                />
+                @if (item.ligne.produit().touched() && item.ligne.produit().invalid()) {
+                  <ul class="error-list text-[11px] text-error space-y-0.5">
+                    @for (error of item.ligne.produit().errors(); track error) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="space-y-1">
+                <label
+                  [attr.for]="'cs-ligne-stockage-' + i"
+                  class="block text-[11px] font-medium text-base-content/70"
+                >
+                  Magasin / Stockage
+                </label>
+                <select
+                  [formField]="item.ligne.stockage"
+                  [id]="'cs-ligne-stockage-' + i"
+                  class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+                >
+                  <option value="">Identique à l’entête</option>
+                  @for (magasin of magasinOptions; track magasin.value) {
+                    <option [value]="magasin.value">{{ magasin.label }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label
+                  [attr.for]="'cs-ligne-uf-' + i"
+                  class="block text-[11px] font-medium text-base-content/70"
+                >
+                  Unité fonctionnelle
+                </label>
+                <select
+                  [formField]="item.ligne.codeUf"
+                  [id]="'cs-ligne-uf-' + i"
+                  class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+                >
+                  <option value="">Identique à l’entête</option>
+                  @for (unite of uniteFonctionnelOptions; track unite.value) {
+                    <option [value]="unite.value">{{ unite.label }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label
+                  [attr.for]="'cs-ligne-quantite-' + i"
+                  class="block text-[11px] font-medium text-base-content/70"
+                >
+                  Quantité
+                </label>
+                <input
+                  [formField]="item.ligne.quantite"
+                  [id]="'cs-ligne-quantite-' + i"
+                  type="number"
+                  placeholder="Ex. 10"
+                  class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+                  [class.input-error]="
+                    item.ligne.quantite().touched() && item.ligne.quantite().invalid()
+                  "
+                />
+                @if (item.ligne.quantite().touched() && item.ligne.quantite().invalid()) {
+                  <ul class="error-list text-[11px] text-error space-y-0.5">
+                    @for (error of item.ligne.quantite().errors(); track error) {
+                      <li>{{ error.message }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <app-footer-save-action [disabled]="sortieForm().submitting()" />
+</form>

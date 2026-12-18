@@ -1,4 +1,3 @@
-export type ThemeMode = 'light' | 'dark';
 export type DensityMode = 'compact' | 'standard' | 'touch';
 export type SemanticTone = 'success' | 'warning' | 'error' | 'info' | 'allergy' | 'neutral';
 

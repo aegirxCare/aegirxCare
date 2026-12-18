@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.chevron {
+  transition: transform 160ms ease;
+}
+
+.chevron--collapsed {
+  transform: rotate(-90deg);
+}

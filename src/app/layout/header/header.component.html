@@ -7,7 +7,7 @@
       class="flex items-center gap-2.5 px-2 py-1 rounded-field no-underline transition-colors hover:bg-base-200 min-w-0"
     >
       <div
-        class="w-7 h-7 rounded-field flex items-center justify-center text-xs font-bold shrink-0 bg-base-200 text-base-content border border-base-300"
+        class="w-7 h-7 rounded-field flex items-center justify-center text-xs font-bold shrink-0 bg-primary/10 text-primary border border-primary/25"
         aria-hidden="true"
       >
         CL
@@ -56,50 +56,6 @@
         <button
           type="button"
           class="gap-1.5 text-xs font-medium"
-          title="Changer de thème"
-          (click)="state.toggleTheme()"
-        >
-          @if (state.theme() === 'dark') {
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <circle cx="8" cy="8" r="3" />
-              <path
-                d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.5 4.5M11.5 11.5L12.6 12.6M12.6 3.4L11.5 4.5M4.5 11.5L3.4 12.6"
-                stroke-linecap="round"
-              />
-            </svg>
-            <span class="hidden xl:inline">Clair</span>
-          } @else {
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path
-                d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8A5.5 5.5 0 1 0 13.2 9.6Z"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <span class="hidden xl:inline">Sombre</span>
-          }
-        </button>
-      </li>
-
-      <li>
-        <button
-          type="button"
-          class="gap-1.5 text-xs font-medium"
           title="Verrouillage de confidentialité (Ctrl+Maj+L)"
           (click)="state.lockWorkstation()"
         >
@@ -125,7 +81,7 @@
     >
       <div class="avatar avatar-placeholder" aria-hidden="true">
         <div
-          class="w-6 rounded bg-base-200 text-base-content border border-base-300 text-[10px] font-bold"
+          class="w-6 rounded-field bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold"
         >
           <span>CM</span>
         </div>

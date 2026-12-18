@@ -14,7 +14,7 @@ export class ResultComponent {
   readonly entries = input<EntreeDto[]>([]);
   readonly totalCount = input<number | null>(null);
   readonly offset = input<number>(0);
-  readonly limit = input<number>(20);
+  readonly limit = input<number>(15);
   readonly loading = input<boolean>(false);
   readonly errorMessage = input<string | null>(null);
   readonly emptyTitle = input<string>('Aucune entrée trouvée');

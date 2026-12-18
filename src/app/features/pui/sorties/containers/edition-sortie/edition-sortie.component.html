@@ -1,0 +1,396 @@
+@if (loading()) {
+  <app-skeleton variant="detail" [rows]="3" />
+} @else if (sortie(); as current) {
+  <form class="space-y-5" (submit)="onSubmit($event)">
+    @if (errorMessage()) {
+      <div
+        role="alert"
+        class="px-4 py-3 rounded-box border border-error/30 bg-error/10 text-xs text-error"
+      >
+        {{ errorMessage() }}
+      </div>
+    }
+
+    @if (isAnnulee()) {
+      <output
+        class="block px-4 py-3 rounded-box border border-error/30 bg-error/10 text-xs text-error"
+      >
+        Ce bon de sortie est annulé : il est en lecture seule et ne peut plus être modifié.
+      </output>
+    } @else if (isValidee()) {
+      <output
+        class="block px-4 py-3 rounded-box border border-warning/40 bg-warning/10 text-xs text-base-content"
+      >
+        Ce bon de sortie est déjà validé : seul le commentaire reste modifiable pour préserver la
+        traçabilité du stock.
+      </output>
+    }
+
+    <!-- Entête du bon de sortie -->
+    <section
+      class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+      aria-label="Édition de l’entête du bon de sortie"
+    >
+      <div
+        class="px-4 py-2.5 bg-base-200/40 border-b border-base-300 flex flex-wrap items-center justify-between gap-2"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-xs font-semibold text-base-content">
+            Entête du bon de sortie #{{ current.numeroSortie }}
+          </h2>
+          <span class="badge badge-xs font-medium" [class]="statutBadgeClass(current.statut)">
+            {{ statutLabel(current.statut) }}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-base-content/60">
+          @if (current.createdBy) {
+            <span>Créé par <strong class="text-base-content/80">{{ current.createdBy }}</strong></span>
+          }
+          @if (current.createdAt) {
+            <span class="badge badge-xs badge-ghost border-base-300 font-mono">
+              {{ current.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="p-4 grid grid-cols-1 lg:grid-cols-4 gap-3">
+        <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="space-y-1">
+            <label for="es-fournisseur" class="block text-[11px] font-medium text-base-content/70">
+              Destinataire / Service
+            </label>
+            <input
+              id="es-fournisseur"
+              type="text"
+              [disabled]="!canEditFull()"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="fournisseur()"
+              (input)="fournisseur.set($any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="es-magasin" class="block text-[11px] font-medium text-base-content/70">
+              Magasin
+            </label>
+            <select
+              id="es-magasin"
+              [disabled]="!canEditFull()"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="magasin()"
+              (change)="magasin.set($any($event.target).value)"
+            >
+              <option value="">Sélectionner un magasin…</option>
+              @if (!hasOption(magasinOptions, magasin())) {
+                <option [value]="magasin()">{{ magasin() }}</option>
+              }
+              @for (opt of magasinOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="es-motif" class="block text-[11px] font-medium text-base-content/70">
+              Motif de sortie
+            </label>
+            <select
+              id="es-motif"
+              [disabled]="!canEditFull()"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="motif()"
+              (change)="motif.set($any($event.target).value)"
+            >
+              <option value="">Sélectionner un motif…</option>
+              @if (!hasOption(reasonOptions, motif())) {
+                <option [value]="motif()">{{ motif() }}</option>
+              }
+              @for (opt of reasonOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="es-date" class="block text-[11px] font-medium text-base-content/70">
+              Date de sortie
+            </label>
+            <input
+              id="es-date"
+              type="date"
+              [disabled]="!canEditFull()"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+              [value]="dateSortie()"
+              (input)="dateSortie.set($any($event.target).value)"
+            />
+          </div>
+
+          <div class="space-y-1">
+            <label for="es-uf" class="block text-[11px] font-medium text-base-content/70">
+              Unité fonctionnelle
+            </label>
+            <select
+              id="es-uf"
+              [disabled]="!canEditFull()"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="uf()"
+              (change)="uf.set($any($event.target).value)"
+            >
+              <option value="">Sélectionner une UF…</option>
+              @if (!hasOption(uniteFonctionnelOptions, uf())) {
+                <option [value]="uf()">{{ uf() }}</option>
+              }
+              @for (opt of uniteFonctionnelOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="es-statut" class="block text-[11px] font-medium text-base-content/70">
+              Statut
+            </label>
+            <select
+              id="es-statut"
+              [disabled]="!canEditFull()"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+              [value]="statut()"
+              (change)="statut.set($any($event.target).value)"
+            >
+              @for (opt of statutOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col space-y-1">
+          <label for="es-commentaire" class="block text-[11px] font-medium text-base-content/70">
+            Commentaire
+          </label>
+          <textarea
+            id="es-commentaire"
+            rows="4"
+            [disabled]="!canEditCommentaire()"
+            placeholder="Remarques sur la dispensation…"
+            class="textarea textarea-sm w-full flex-1 min-h-24 bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none resize-y"
+            [value]="commentaire()"
+            (input)="commentaire.set($any($event.target).value)"
+          ></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lignes de produits -->
+    <section
+      class="border border-base-300 rounded-box bg-base-100 overflow-hidden shadow-2xs"
+      aria-label="Édition des lignes de produits"
+    >
+      <div
+        class="px-4 py-2.5 bg-base-200/40 border-b border-base-300 flex flex-wrap items-center justify-between gap-2"
+      >
+        <div class="flex items-center gap-2">
+          <h2 class="text-xs font-semibold text-base-content">Lignes de produits</h2>
+          <span class="badge badge-xs badge-neutral font-mono">{{ lignes().length }}</span>
+        </div>
+
+        @if (canEditFull()) {
+          <button
+            type="button"
+            class="btn btn-xs btn-neutral gap-1 font-medium"
+            (click)="addLigne()"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M8 3V13M3 8H13" stroke-linecap="round" />
+            </svg>
+            <span>Ajouter une ligne</span>
+          </button>
+        }
+      </div>
+
+      @if (lignes().length === 0) {
+        <div class="p-8 text-center text-xs text-base-content/55">
+          Aucune ligne de produit sur ce bon de sortie.
+        </div>
+      } @else {
+        <div class="divide-y divide-base-300">
+          @for (ligne of lignes(); track ligne.id ?? 'new-' + $index; let i = $index) {
+            <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="badge badge-xs badge-ghost border-base-300 font-mono">
+                  Ligne #{{ ligne.numeroLigne }}
+                </span>
+
+                @if (canEditFull()) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs gap-1 text-base-content/60 hover:text-error"
+                    (click)="removeLigne(i)"
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3 4.5H13M6 4.5V3H10V4.5M5 4.5V12.5C5 13 5.5 13.5 6 13.5H10C10.5 13.5 11 13 11 12.5V4.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Supprimer</span>
+                  </button>
+                }
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-5 space-y-1">
+                  @if (ligne.id !== null) {
+                    <span class="block text-[11px] font-medium text-base-content/70">
+                      Produit &amp; UCD
+                    </span>
+                    <div
+                      class="px-3 py-1.5 rounded-field border border-base-300 bg-base-200/40 text-xs"
+                    >
+                      <div class="font-medium text-base-content">{{ ligne.produitLabel }}</div>
+                      @if (ligne.produitCodeUcd) {
+                        <div class="text-[11px] font-mono text-base-content/55">
+                          UCD {{ ligne.produitCodeUcd }}
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <label
+                      [attr.for]="'es-ligne-produit-' + i"
+                      class="block text-[11px] font-medium text-base-content/70"
+                    >
+                      Produit (DCI ou code UCD)
+                    </label>
+                    <input
+                      [id]="'es-ligne-produit-' + i"
+                      type="text"
+                      placeholder="Ex. Paracétamol ou 3400891420185…"
+                      class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+                      [value]="ligne.produitInput"
+                      (input)="updateLigne(i, 'produitInput', $any($event.target).value)"
+                    />
+                  }
+                </div>
+
+                <div class="sm:col-span-3 space-y-1">
+                  <label
+                    [attr.for]="'es-ligne-stockage-' + i"
+                    class="block text-[11px] font-medium text-base-content/70"
+                  >
+                    Stockage / Magasin
+                  </label>
+                  <select
+                    [id]="'es-ligne-stockage-' + i"
+                    [disabled]="!canEditFull()"
+                    class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+                    [value]="ligne.stockage"
+                    (change)="updateLigne(i, 'stockage', $any($event.target).value)"
+                  >
+                    <option value="">Identique à l’entête</option>
+                    @if (!hasOption(magasinOptions, ligne.stockage)) {
+                      <option [value]="ligne.stockage">{{ ligne.stockage }}</option>
+                    }
+                    @for (opt of magasinOptions; track opt.value) {
+                      <option [value]="opt.value">{{ opt.label }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="sm:col-span-2 space-y-1">
+                  <label
+                    [attr.for]="'es-ligne-uf-' + i"
+                    class="block text-[11px] font-medium text-base-content/70"
+                  >
+                    Unité fonctionnelle
+                  </label>
+                  <select
+                    [id]="'es-ligne-uf-' + i"
+                    [disabled]="!canEditFull()"
+                    class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+                    [value]="ligne.codeUf"
+                    (change)="updateLigne(i, 'codeUf', $any($event.target).value)"
+                  >
+                    <option value="">Identique à l’entête</option>
+                    @if (!hasOption(uniteFonctionnelOptions, ligne.codeUf)) {
+                      <option [value]="ligne.codeUf">{{ ligne.codeUf }}</option>
+                    }
+                    @for (opt of uniteFonctionnelOptions; track opt.value) {
+                      <option [value]="opt.value">{{ opt.label }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="sm:col-span-2 space-y-1">
+                  <label
+                    [attr.for]="'es-ligne-qty-' + i"
+                    class="block text-[11px] font-medium text-base-content/70"
+                  >
+                    Quantité
+                    @if (ligne.produitUnite) {
+                      <span>({{ ligne.produitUnite }})</span>
+                    }
+                  </label>
+                  <input
+                    [id]="'es-ligne-qty-' + i"
+                    type="number"
+                    min="1"
+                    required
+                    [disabled]="!canEditFull()"
+                    class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
+                    [value]="ligne.quantite"
+                    (input)="updateLigne(i, 'quantite', +$any($event.target).value)"
+                  />
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <div
+        class="px-4 py-3 bg-base-200/30 border-t border-base-300 flex flex-wrap items-center justify-end gap-2"
+      >
+        <a
+          [routerLink]="['/pui/sorties', current.id]"
+          class="btn btn-xs btn-ghost border border-base-300 no-underline"
+        >
+          {{ isAnnulee() ? 'Retour' : 'Annuler' }}
+        </a>
+        @if (!isAnnulee()) {
+          <button type="submit" class="btn btn-xs btn-neutral" [disabled]="submitting()">
+            {{ submitting() ? 'Enregistrement…' : 'Enregistrer' }}
+          </button>
+        }
+      </div>
+    </section>
+  </form>
+} @else {
+  <div class="border border-base-300 rounded-box bg-base-100 p-8 text-center space-y-3">
+    <div class="text-sm font-semibold text-base-content">Sortie introuvable</div>
+    <p class="text-xs text-base-content/60">
+      Le bon de sortie à modifier n’existe pas ou a été supprimé.
+    </p>
+    <a routerLink="/pui/sorties/recherche" class="btn btn-xs btn-neutral no-underline">
+      Retour à la recherche
+    </a>
+  </div>
+}
