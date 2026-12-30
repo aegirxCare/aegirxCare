@@ -114,11 +114,6 @@ export class CommandPalette {
         ]
       : []),
     {
-      label: 'Basculer entre mode clair et mode sombre de garde',
-      category: 'Ergonomie',
-      action: () => this.state.toggleTheme(),
-    },
-    {
       label: 'Verrouillage instantané de confidentialité HDS',
       category: 'Sécurité',
       action: () => this.state.lockWorkstation(),

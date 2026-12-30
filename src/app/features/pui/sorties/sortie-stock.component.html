@@ -1,0 +1,17 @@
+<app-header-page
+  eyebrow="Pharmacie · PUI"
+  [title]="header().title"
+  [subtitle]="header().subtitle"
+  [backLink]="header().showBack ? ['/pui/sorties/recherche'] : null"
+  backLabel="Retour aux sorties"
+>
+  @if (header().showCreateAction) {
+    <a routerLink="/pui/sorties/nouveau" class="btn btn-sm btn-neutral font-medium no-underline">
+      + Nouvelle sortie
+    </a>
+  }
+</app-header-page>
+
+<div>
+  <router-outlet />
+</div>

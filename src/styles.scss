@@ -1,1 +1,38 @@
-// Styles globaux SCSS de l'application AegirxCare
+// Styles globaux SCSS de l'application AegirxCare (Sauge Clinique + bordures Nordic Care)
+
+html,
+body {
+  background-color: var(--color-base-200);
+  color: var(--color-base-content);
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+// Item actif de navigation : fond sauge léger + repère vertical sarcelle net
+.menu :where(li > a.menu-active) {
+  background-color: color-mix(in oklab, var(--color-primary) 13%, transparent);
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: inset 2.5px 0 0 var(--color-primary);
+}
+
+// Focus net et lisible sur les champs de saisie (style Nordic Care)
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-primary) 18%, transparent);
+}
+
+// Champs désactivés : fond gris-sauge soutenu et lisible
+.input:disabled,
+.select:disabled,
+.textarea:disabled {
+  background-color: #dce4e3;
+  border-color: #94a3b8;
+  color: color-mix(in oklab, var(--color-base-content) 68%, transparent);
+  cursor: not-allowed;
+  opacity: 1;
+}

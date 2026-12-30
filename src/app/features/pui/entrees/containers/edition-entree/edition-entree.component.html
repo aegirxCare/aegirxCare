@@ -12,20 +12,18 @@
     }
 
     @if (isAnnulee()) {
-      <div
-        role="status"
-        class="px-4 py-3 rounded-box border border-error/30 bg-error/10 text-xs text-error"
+      <output
+        class="block px-4 py-3 rounded-box border border-error/30 bg-error/10 text-xs text-error"
       >
         Ce bon d’entrée est annulé : il est en lecture seule et ne peut plus être modifié.
-      </div>
+      </output>
     } @else if (isReceptionnee()) {
-      <div
-        role="status"
-        class="px-4 py-3 rounded-box border border-warning/40 bg-warning/10 text-xs text-base-content"
+      <output
+        class="block px-4 py-3 rounded-box border border-warning/40 bg-warning/10 text-xs text-base-content"
       >
         Ce bon d’entrée est déjà réceptionné : seul le commentaire reste modifiable pour préserver
         la traçabilité du stock.
-      </div>
+      </output>
     }
 
     <!-- Entête du bon d'entrée -->
@@ -67,7 +65,7 @@
               id="ee-fournisseur"
               type="text"
               [disabled]="!canEditFull()"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
               [value]="fournisseur()"
               (input)="fournisseur.set($any($event.target).value)"
             />
@@ -80,7 +78,7 @@
             <select
               id="ee-magasin"
               [disabled]="!canEditFull()"
-              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
               [value]="magasin()"
               (change)="magasin.set($any($event.target).value)"
             >
@@ -101,7 +99,7 @@
             <select
               id="ee-motif"
               [disabled]="!canEditFull()"
-              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
               [value]="motif()"
               (change)="motif.set($any($event.target).value)"
             >
@@ -123,7 +121,7 @@
               id="ee-date"
               type="date"
               [disabled]="!canEditFull()"
-              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+              class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
               [value]="dateEntree()"
               (input)="dateEntree.set($any($event.target).value)"
             />
@@ -136,7 +134,7 @@
             <select
               id="ee-uf"
               [disabled]="!canEditFull()"
-              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
               [value]="uf()"
               (change)="uf.set($any($event.target).value)"
             >
@@ -157,7 +155,7 @@
             <select
               id="ee-statut"
               [disabled]="!canEditFull()"
-              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+              class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
               [value]="statut()"
               (change)="statut.set($any($event.target).value)"
             >
@@ -177,7 +175,7 @@
             rows="4"
             [disabled]="!canEditCommentaire()"
             placeholder="Remarques sur la réception…"
-            class="textarea textarea-sm w-full flex-1 min-h-24 bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none resize-y disabled:bg-base-200/50 disabled:text-base-content/60"
+            class="textarea textarea-sm w-full flex-1 min-h-24 bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none resize-y"
             [value]="commentaire()"
             (input)="commentaire.set($any($event.target).value)"
           ></textarea>
@@ -303,7 +301,7 @@
                   <select
                     [id]="'ee-ligne-stockage-' + i"
                     [disabled]="!canEditFull()"
-                    class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+                    class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
                     [value]="ligne.stockage"
                     (change)="updateLigne(i, 'stockage', $any($event.target).value)"
                   >
@@ -327,7 +325,7 @@
                   <select
                     [id]="'ee-ligne-uf-' + i"
                     [disabled]="!canEditFull()"
-                    class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+                    class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
                     [value]="ligne.codeUf"
                     (change)="updateLigne(i, 'codeUf', $any($event.target).value)"
                   >
@@ -357,7 +355,7 @@
                     min="1"
                     required
                     [disabled]="!canEditFull()"
-                    class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none disabled:bg-base-200/50 disabled:text-base-content/60"
+                    class="input input-sm w-full bg-base-100 border-base-300 text-xs font-mono focus:border-neutral focus:outline-none"
                     [value]="ligne.quantite"
                     (input)="updateLigne(i, 'quantite', +$any($event.target).value)"
                   />
