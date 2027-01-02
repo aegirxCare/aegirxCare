@@ -48,12 +48,13 @@
           <select
             [formField]="sortieForm.magasin"
             id="cs-magasin"
+            (change)="onMagasinChange($event)"
             class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
             [class.select-error]="sortieForm.magasin().touched() && sortieForm.magasin().invalid()"
           >
-            <option value="" disabled>Sélectionner un magasin…</option>
-            @for (magasin of magasinOptions; track magasin.value) {
-              <option [value]="magasin.value">{{ magasin.label }}</option>
+            <option value="">Tous les magasins</option>
+            @for (magasin of magasins(); track magasin.code) {
+              <option [value]="magasin.code">{{ magasin.code }} · {{ magasin.libelle }}</option>
             }
           </select>
           @if (sortieForm.magasin().touched() && sortieForm.magasin().invalid()) {
@@ -194,24 +195,45 @@
         </span>
       </div>
 
-      <button
-        type="button"
-        class="btn btn-xs btn-neutral gap-1 font-medium"
-        (click)="addNewLigneSortie()"
-      >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-xs btn-ghost border border-base-300 gap-1 font-medium"
+          (click)="openAjoutProduit()"
         >
-          <path d="M8 3V13M3 8H13" stroke-linecap="round" />
-        </svg>
-        <span>Ajouter une ligne</span>
-      </button>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M8 3V13M3 8H13" stroke-linecap="round" />
+          </svg>
+          <span>Ajouter un produit</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-xs btn-neutral gap-1 font-medium"
+          (click)="addNewLigneSortie()"
+        >
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M8 3V13M3 8H13" stroke-linecap="round" />
+          </svg>
+          <span>Ajouter une ligne</span>
+        </button>
+      </div>
     </div>
 
     @if (sortieForm.ligneSortie().touched() && sortieForm.ligneSortie().invalid()) {
@@ -261,7 +283,7 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div class="space-y-1">
                 <label
                   [attr.for]="'cs-ligne-produit-' + i"
@@ -270,22 +292,12 @@
                   Produit
                 </label>
                 <input
-                  [formField]="item.ligne.produit"
                   [id]="'cs-ligne-produit-' + i"
                   type="text"
-                  placeholder="DCI, libellé ou code UCD…"
-                  class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
-                  [class.input-error]="
-                    item.ligne.produit().touched() && item.ligne.produit().invalid()
-                  "
+                  [disabled]="true"
+                  [value]="item.ligne.produit().value()"
+                  class="input input-sm w-full bg-base-200/50 border-base-300 text-xs font-mono focus:outline-none"
                 />
-                @if (item.ligne.produit().touched() && item.ligne.produit().invalid()) {
-                  <ul class="error-list text-[11px] text-error space-y-0.5">
-                    @for (error of item.ligne.produit().errors(); track error) {
-                      <li>{{ error.message }}</li>
-                    }
-                  </ul>
-                }
               </div>
 
               <div class="space-y-1">
@@ -295,16 +307,13 @@
                 >
                   Magasin / Stockage
                 </label>
-                <select
-                  [formField]="item.ligne.stockage"
+                <input
                   [id]="'cs-ligne-stockage-' + i"
-                  class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
-                >
-                  <option value="">Identique à l’entête</option>
-                  @for (magasin of magasinOptions; track magasin.value) {
-                    <option [value]="magasin.value">{{ magasin.label }}</option>
-                  }
-                </select>
+                  type="text"
+                  [disabled]="true"
+                  [value]="item.ligne.stockage().value() || sortieModel().magasin"
+                  class="input input-sm w-full bg-base-200/50 border-base-300 text-xs font-mono focus:outline-none"
+                />
               </div>
 
               <div class="space-y-1">
@@ -319,7 +328,7 @@
                   [id]="'cs-ligne-uf-' + i"
                   class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
                 >
-                  <option value="">Identique à l’entête</option>
+                  <option value="">Sélectionner une UF…</option>
                   @for (unite of uniteFonctionnelOptions; track unite.value) {
                     <option [value]="unite.value">{{ unite.label }}</option>
                   }
@@ -328,10 +337,33 @@
 
               <div class="space-y-1">
                 <label
+                  [attr.for]="'cs-ligne-quantite-stock-' + i"
+                  class="block text-[11px] font-medium text-base-content/70"
+                >
+                  Quantité en stock
+                </label>
+                <input
+                  [id]="'cs-ligne-quantite-stock-' + i"
+                  type="number"
+                  [disabled]="true"
+                  [value]="
+                    (item.ligne.quantiteStock().value() ?? 0) - (item.ligne.quantite().value() ?? 0)
+                  "
+                  class="input input-sm w-full bg-base-200/50 border-base-300 text-xs font-mono focus:outline-none"
+                  [class.text-error]="
+                    (item.ligne.quantiteStock().value() ?? 0) -
+                      (item.ligne.quantite().value() ?? 0) <
+                    0
+                  "
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label
                   [attr.for]="'cs-ligne-quantite-' + i"
                   class="block text-[11px] font-medium text-base-content/70"
                 >
-                  Quantité
+                  Quantité sortie
                 </label>
                 <input
                   [formField]="item.ligne.quantite"
@@ -360,3 +392,42 @@
 
   <app-footer-save-action [disabled]="sortieForm().submitting()" />
 </form>
+
+<app-ajout-produit
+  [open]="ajoutProduitOpen()"
+  (closed)="closeAjoutProduit()"
+  [magasin]="sortieModel().magasin"
+  (produitsAjoutes)="onProduitsAjoutes($event)"
+/>
+
+<app-confirm-modal
+  [open]="magasinConfirmOpen()"
+  title="Changer de magasin"
+  variant="destructive"
+  (dismissed)="cancelMagasinChange()"
+>
+  <p class="text-xs text-base-content/80">
+    {{ lignesASupprimerCount() }}
+    {{
+      lignesASupprimerCount() === 1
+        ? 'ligne de produit ne correspond pas'
+        : 'lignes de produits ne correspondent pas'
+    }}
+    au nouveau magasin sélectionné et
+    {{ lignesASupprimerCount() === 1 ? 'sera supprimée' : 'seront supprimées' }}.
+  </p>
+  <p class="text-xs text-base-content/60">Voulez-vous vraiment changer de magasin ?</p>
+
+  <div modal-footer class="flex items-center gap-2">
+    <button
+      type="button"
+      class="btn btn-xs btn-ghost border border-base-300"
+      (click)="cancelMagasinChange()"
+    >
+      Annuler
+    </button>
+    <button type="button" class="btn btn-xs btn-error" (click)="confirmMagasinChange()">
+      Confirmer la suppression
+    </button>
+  </div>
+</app-confirm-modal>

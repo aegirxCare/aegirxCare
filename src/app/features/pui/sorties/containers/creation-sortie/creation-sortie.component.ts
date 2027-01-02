@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, of } from 'rxjs';
 import { PuiStoreService } from '../../../commun/services/pui-store.service';
 import {
   applyEach,
@@ -15,20 +16,37 @@ import {
 import { FooterSaveAction } from '../../../../commun/components/footer-save-action/footer-save-action.component';
 import { CreateSortiePayload, SortieForm } from '../../models/sortie.models';
 import { SortieService } from '../../services/sortie.service';
+import { CodeLibelleDTO } from '../../../../commun/models/data.model';
+import { CommunService } from '../../../../commun/service/commun.service';
+import {
+  AjoutProduit,
+  ProduitSelectionne,
+} from '../../../../commun/components/ajout-produit/ajout-produit.component';
+import { ConfirmModal } from '../../../../commun/components/confirm-modal/confirm-modal';
 
 @Component({
   selector: 'app-creation-sortie',
-  imports: [FormField, FormRoot, FooterSaveAction],
+  imports: [FormField, FormRoot, FooterSaveAction, AjoutProduit, ConfirmModal],
   templateUrl: './creation-sortie.component.html',
   styleUrl: './creation-sortie.component.scss',
 })
 export class CreationSortieComponent {
+  private readonly communApi = inject(CommunService);
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly router = inject(Router);
   protected readonly puiStore = inject(PuiStoreService);
   protected readonly sortieService = inject(SortieService);
 
   protected readonly loading = signal<boolean>(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly ajoutProduitOpen = signal<boolean>(false);
+  protected readonly magasinConfirmOpen = signal<boolean>(false);
+  protected readonly pendingMagasin = signal<string | null>(null);
+  protected readonly lignesASupprimerCount = signal<number>(0);
+  protected readonly magasins = signal<CodeLibelleDTO[]>([]);
+
+  private previousMagasin = '';
 
   sortieModel = signal<SortieForm>({
     classification: '',
@@ -71,6 +89,18 @@ export class CreationSortieComponent {
     },
   );
 
+  constructor() {
+    this.communApi
+      .getMagasin()
+      .pipe(
+        catchError(() => of<CodeLibelleDTO[]>([])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((results) => {
+        this.magasins.set(results);
+      });
+  }
+
   protected readonly reasonOptions = [
     { value: 'Dispensation service', label: 'Dispensation service' },
     { value: 'Délivrance stupéfiants', label: 'Délivrance stupéfiants' },
@@ -87,12 +117,66 @@ export class CreationSortieComponent {
     { value: 'UF-ENDO', label: 'UF-ENDO · Endocrinologie' },
   ];
 
-  protected readonly magasinOptions = [
-    { value: 'PUI Centrale', label: 'PUI Centrale' },
-    { value: 'Coffre Stupéfiants', label: 'Coffre Stupéfiants' },
-    { value: 'Chambre froide 2–8°C', label: 'Chambre froide 2–8°C' },
-    { value: 'Zone Haut Risque', label: 'Zone Haut Risque' },
-  ];
+  protected openAjoutProduit(): void {
+    this.ajoutProduitOpen.set(true);
+  }
+
+  protected closeAjoutProduit(): void {
+    this.ajoutProduitOpen.set(false);
+  }
+
+  protected onMagasinChange(event: Event): void {
+    const selectEl = event.target as HTMLSelectElement;
+    const newMagasin = selectEl.value;
+
+    if (newMagasin === this.previousMagasin) {
+      return;
+    }
+
+    const prev = this.previousMagasin;
+    const lignesNonConformes = this.sortieModel().ligneSortie.filter(
+      (ligne) => (ligne.stockage.trim() || prev) !== newMagasin.trim(),
+    );
+
+    if (lignesNonConformes.length === 0) {
+      this.previousMagasin = newMagasin;
+      return;
+    }
+
+    selectEl.value = prev;
+    this.sortieModel.update((current) => ({ ...current, magasin: prev }));
+    this.pendingMagasin.set(newMagasin);
+    this.lignesASupprimerCount.set(lignesNonConformes.length);
+    this.magasinConfirmOpen.set(true);
+  }
+
+  protected cancelMagasinChange(): void {
+    this.pendingMagasin.set(null);
+    this.lignesASupprimerCount.set(0);
+    this.magasinConfirmOpen.set(false);
+  }
+
+  protected confirmMagasinChange(): void {
+    const nextMagasin = this.pendingMagasin();
+    if (nextMagasin === null) {
+      this.cancelMagasinChange();
+      return;
+    }
+
+    const prev = this.previousMagasin;
+    this.sortieModel.update((current) => ({
+      ...current,
+      magasin: nextMagasin,
+      ligneSortie: current.ligneSortie
+        .filter((ligne) => (ligne.stockage.trim() || prev) === nextMagasin.trim())
+        .map((ligne, i) => ({ ...ligne, numeroLigne: i + 1 })),
+    }));
+
+    this.previousMagasin = nextMagasin;
+    this.pendingMagasin.set(null);
+    this.lignesASupprimerCount.set(0);
+    this.magasinConfirmOpen.set(false);
+  }
 
   protected addNewLigneSortie(): void {
     this.sortieModel.update((current) => ({
@@ -103,6 +187,7 @@ export class CreationSortieComponent {
           numeroLigne: current.ligneSortie.length + 1,
           produit: '',
           quantite: 0,
+          quantiteStock: null,
           stockage: current.magasin,
           codeUf: current.uniteFonctionnel,
         },
@@ -181,5 +266,45 @@ export class CreationSortieComponent {
     }
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`;
+  }
+
+  protected onProduitsAjoutes(produits: ProduitSelectionne[]): void {
+    if (!produits.length) {
+      return;
+    }
+
+    this.sortieModel.update((current) => {
+      const lignes = [...current.ligneSortie];
+
+      for (const item of produits) {
+        const codeProduit = item.produit.code;
+        const existingIndex = lignes.findIndex(
+          (l) => l.produit.trim().toLowerCase() === codeProduit.trim().toLowerCase(),
+        );
+
+        if (existingIndex !== -1) {
+          const existing = lignes[existingIndex];
+          lignes[existingIndex] = {
+            ...existing,
+            quantite: (existing.quantite ?? 0) + item.quantite,
+            quantiteStock: item.quantiteStock,
+          };
+        } else {
+          lignes.push({
+            numeroLigne: lignes.length + 1,
+            produit: codeProduit,
+            quantite: item.quantite,
+            quantiteStock: item.quantiteStock,
+            stockage: current.magasin,
+            codeUf: current.uniteFonctionnel,
+          });
+        }
+      }
+
+      return {
+        ...current,
+        ligneSortie: lignes.map((ligne, i) => ({ ...ligne, numeroLigne: i + 1 })),
+      };
+    });
   }
 }

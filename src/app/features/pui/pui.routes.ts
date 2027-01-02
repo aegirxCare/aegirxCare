@@ -15,6 +15,11 @@ export const PUI_ROUTES: Routes = [
         loadChildren: () =>
           import('./sorties/sortie-stock.routes').then((m) => m.SORTIE_STOCK_ROUTES),
       },
+      {
+        path: 'stocks',
+        loadChildren: () =>
+          import('./stocks/stock.routes').then((m) => m.STOCK_ROUTES),
+      },
     ],
   },
   { path: '**', redirectTo: 'entrees', pathMatch: 'full' },

@@ -1,0 +1,106 @@
+<section
+  class="border border-base-300 rounded-box bg-base-100 overflow-visible shadow-2xs"
+  aria-label="Formulaire de recherche de stock"
+>
+  <div
+    class="px-4 py-2.5 bg-base-200/40 rounded-t-box flex flex-wrap items-center justify-end gap-2 transition-colors"
+    [class.border-b]="!collapse()"
+    [class.border-base-300]="!collapse()"
+    [class.rounded-b-box]="collapse() && activeCriteria().length === 0"
+  >
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs gap-1.5 text-xs font-medium text-base-content/70 hover:text-base-content"
+        [attr.aria-expanded]="!collapse()"
+        (click)="isCollapse()"
+      >
+        <span>{{ collapse() ? 'Déplier' : 'Réduire' }}</span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="chevron"
+          [class.chevron--collapsed]="collapse()"
+          aria-hidden="true"
+        >
+          <path d="M4 6L8 10L12 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  @if (collapse() && activeCriteria().length > 0) {
+    <div
+      class="px-4 py-2.5 bg-base-100 rounded-b-box border-t border-base-300/70 flex flex-wrap items-center gap-1.5"
+      aria-label="Critères actifs"
+    >
+      @for (item of activeCriteria(); track item.key) {
+        <span
+          class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-field border border-base-300 bg-base-200/50 text-[11px]"
+        >
+          <span class="text-base-content/60 font-medium">{{ item.label }} :</span>
+          <span class="text-base-content font-semibold" [class.font-mono]="item.mono">
+            {{ item.value }}
+          </span>
+        </span>
+      }
+    </div>
+  }
+
+  @if (!collapse()) {
+    <form class="p-4 space-y-4" (submit)="onSubmit($event)">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="space-y-1">
+          <label for="sf-query" class="block text-[11px] font-medium text-base-content/70">
+            Produit / Code UCD
+          </label>
+          <input
+            id="sf-query"
+            name="query"
+            type="text"
+            placeholder="DCI, libellé ou code UCD…"
+            class="input input-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [value]="criteria().query"
+            (input)="updateField('query', $any($event.target).value)"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="sf-magasin" class="block text-[11px] font-medium text-base-content/70">
+            Magasin
+          </label>
+          <select
+            id="sf-magasin"
+            name="magasin"
+            class="select select-sm w-full bg-base-100 border-base-300 text-xs focus:border-neutral focus:outline-none"
+            [value]="criteria().magasin"
+            (change)="updateField('magasin', $any($event.target).value)"
+          >
+            <option value="">Tous les magasins</option>
+            @for (magasin of magasins(); track magasin.code) {
+              <option [value]="magasin.code">{{ magasin.code }} · {{ magasin.libelle }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-base-300/70 flex flex-wrap justify-end gap-2">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-xs btn-ghost border border-base-300"
+            [disabled]="activeCount() === 0"
+            (click)="reset()"
+          >
+            Réinitialiser
+          </button>
+          <button type="submit" class="btn btn-xs btn-neutral">Rechercher</button>
+        </div>
+      </div>
+    </form>
+  }
+</section>

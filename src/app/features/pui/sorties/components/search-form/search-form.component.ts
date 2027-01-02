@@ -1,5 +1,9 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { SkeletonComponent } from '../../../../commun/components/skeleton/skeleton.component';
+import { CodeLibelleDTO } from '../../../../commun/models/data.model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
+import { CommunService } from '../../../../commun/service/commun.service';
 
 export type NarcoticFilter = 'all' | 'only' | 'exclude';
 
@@ -43,12 +47,16 @@ export interface ActiveCriterionBadge {
   styleUrl: './search-form.component.scss',
 })
 export class SearchFormComponent {
+  private readonly communApi = inject(CommunService);
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly title = input<string>('Recherche d’une sortie de stock');
   readonly resultCount = input<number | null>(null);
   readonly loading = input<boolean>(false);
 
   readonly criteriaChange = output<SortieSearchCriteria>();
   readonly searched = output<SortieSearchCriteria>();
+  protected readonly magasins = signal<CodeLibelleDTO[]>([]);
 
   protected readonly collapse = signal<boolean>(false);
   protected readonly criteria = signal<SortieSearchCriteria>({ ...INITIAL_SORTIE_SEARCH_CRITERIA });
@@ -75,6 +83,18 @@ export class SearchFormComponent {
     only: 'Stupéfiants uniquement',
     exclude: 'Hors stupéfiants',
   };
+
+  constructor() {
+    this.communApi
+      .getMagasin()
+      .pipe(
+        catchError(() => of<CodeLibelleDTO[]>([])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((results) => {
+        this.magasins.set(results);
+      });
+  }
 
   protected readonly activeCriteria = computed<ActiveCriterionBadge[]>(() => {
     const c = this.criteria();

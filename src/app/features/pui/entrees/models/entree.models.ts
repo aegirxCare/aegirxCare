@@ -89,6 +89,7 @@ export interface LigneEntree {
   numeroLigne: number;
   produit: string;
   quantite: number | null;
+  quantiteStock: number | null;
   stockage: string;
   codeUf: string;
 }

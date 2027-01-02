@@ -1,9 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { catchError, firstValueFrom, of } from 'rxjs';
 import { PuiStoreService } from '../../../commun/services/pui-store.service';
-import { NarcoticFilter } from '../../components/search-form/search-form.component';
 import {
   applyEach,
   form,
@@ -16,24 +15,42 @@ import {
 import { FooterSaveAction } from '../../../../commun/components/footer-save-action/footer-save-action.component';
 import { CreateEntreePayload, EntreeForm } from '../../models/entree.models';
 import { EntreeService } from '../../services/entree.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CodeLibelleDTO } from '../../../../commun/models/data.model';
+import { CommunService } from '../../../../commun/service/commun.service';
+import {
+  AjoutProduit,
+  ProduitSelectionne,
+} from '../../../../commun/components/ajout-produit/ajout-produit.component';
+import { ConfirmModal } from '../../../../commun/components/confirm-modal/confirm-modal';
 
 @Component({
   selector: 'app-creation-entree',
-  imports: [FormField, FormRoot, FooterSaveAction],
+  imports: [FormField, FormRoot, FooterSaveAction, AjoutProduit, ConfirmModal],
   templateUrl: './creation-entree.component.html',
   styleUrl: './creation-entree.component.scss',
 })
 export class CreationEntreeComponent {
+  private readonly communApi = inject(CommunService);
+  private readonly destroyRef = inject(DestroyRef);
+
   private readonly router = inject(Router);
   protected readonly puiStore = inject(PuiStoreService);
   protected readonly entreeService = inject(EntreeService);
 
   protected readonly loading = signal<boolean>(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly ajoutProduitOpen = signal<boolean>(false);
+  protected readonly magasinConfirmOpen = signal<boolean>(false);
+  protected readonly pendingMagasin = signal<string | null>(null);
+  protected readonly lignesASupprimerCount = signal<number>(0);
+
+  private previousMagasin = '';
 
   protected readonly counterparty = signal<string>('');
   protected readonly reason = signal<string>('Livraison fournisseur');
   protected readonly referenceDoc = signal<string>('');
+  protected readonly magasins = signal<CodeLibelleDTO[]>([]);
 
   entreeModel = signal<EntreeForm>({
     classification: '',
@@ -76,6 +93,18 @@ export class CreationEntreeComponent {
     },
   );
 
+  constructor() {
+    this.communApi
+      .getMagasin()
+      .pipe(
+        catchError(() => of<CodeLibelleDTO[]>([])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((results) => {
+        this.magasins.set(results);
+      });
+  }
+
   protected readonly reasonOptions = [
     { value: 'Livraison fournisseur', label: 'Livraison fournisseur' },
     { value: 'Réception coffre stupéfiants', label: 'Réception coffre stupéfiants' },
@@ -91,19 +120,66 @@ export class CreationEntreeComponent {
     { value: 'UF-ENDO', label: 'UF-ENDO · Endocrinologie' },
   ];
 
-  // Créé par la suite un service qui récupère les magasins
-  protected readonly magasinOptions = [
-    { value: 'PUI Centrale', label: 'PUI Centrale' },
-    { value: 'Coffre Stupéfiants', label: 'Coffre Stupéfiants' },
-    { value: 'Chambre froide 2–8°C', label: 'Chambre froide 2–8°C' },
-    { value: 'Zone Haut Risque', label: 'Zone Haut Risque' },
-  ];
+  protected openAjoutProduit(): void {
+    this.ajoutProduitOpen.set(true);
+  }
 
-  private readonly narcoticLabels: Record<NarcoticFilter, string> = {
-    all: 'Tous les produits',
-    only: 'Stupéfiants uniquement',
-    exclude: 'Hors stupéfiants',
-  };
+  protected closeAjoutProduit(): void {
+    this.ajoutProduitOpen.set(false);
+  }
+
+  protected onMagasinChange(event: Event): void {
+    const selectEl = event.target as HTMLSelectElement;
+    const newMagasin = selectEl.value;
+
+    if (newMagasin === this.previousMagasin) {
+      return;
+    }
+
+    const prev = this.previousMagasin;
+    const lignesNonConformes = this.entreeModel().ligneEntree.filter(
+      (ligne) => (ligne.stockage.trim() || prev) !== newMagasin.trim(),
+    );
+
+    if (lignesNonConformes.length === 0) {
+      this.previousMagasin = newMagasin;
+      return;
+    }
+
+    selectEl.value = prev;
+    this.entreeModel.update((current) => ({ ...current, magasin: prev }));
+    this.pendingMagasin.set(newMagasin);
+    this.lignesASupprimerCount.set(lignesNonConformes.length);
+    this.magasinConfirmOpen.set(true);
+  }
+
+  protected cancelMagasinChange(): void {
+    this.pendingMagasin.set(null);
+    this.lignesASupprimerCount.set(0);
+    this.magasinConfirmOpen.set(false);
+  }
+
+  protected confirmMagasinChange(): void {
+    const nextMagasin = this.pendingMagasin();
+    if (nextMagasin === null) {
+      this.cancelMagasinChange();
+      return;
+    }
+
+    const prev = this.previousMagasin;
+    this.entreeModel.update((current) => ({
+      ...current,
+      magasin: nextMagasin,
+      ligneEntree: current.ligneEntree
+        .filter((ligne) => (ligne.stockage.trim() || prev) === nextMagasin.trim())
+        .map((ligne, i) => ({ ...ligne, numeroLigne: i + 1 })),
+    }));
+
+    this.previousMagasin = nextMagasin;
+    this.pendingMagasin.set(null);
+    this.lignesASupprimerCount.set(0);
+    this.magasinConfirmOpen.set(false);
+  }
 
   protected addNewLigneEntree(): void {
     this.entreeModel.update((current) => ({
@@ -114,6 +190,7 @@ export class CreationEntreeComponent {
           numeroLigne: current.ligneEntree.length + 1,
           produit: '',
           quantite: 0,
+          quantiteStock: null,
           stockage: current.magasin,
           codeUf: current.uniteFonctionnel,
         },
@@ -193,5 +270,45 @@ export class CreationEntreeComponent {
     }
     const pad = (n: number) => String(n).padStart(2, '0');
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`;
+  }
+
+  protected onProduitsAjoutes(produits: ProduitSelectionne[]): void {
+    if (!produits.length) {
+      return;
+    }
+
+    this.entreeModel.update((current) => {
+      const lignes = [...current.ligneEntree];
+
+      for (const item of produits) {
+        const codeProduit = item.produit.code;
+        const existingIndex = lignes.findIndex(
+          (l) => l.produit.trim().toLowerCase() === codeProduit.trim().toLowerCase(),
+        );
+
+        if (existingIndex !== -1) {
+          const existing = lignes[existingIndex];
+          lignes[existingIndex] = {
+            ...existing,
+            quantite: (existing.quantite ?? 0) + item.quantite,
+            quantiteStock: item.quantiteStock,
+          };
+        } else {
+          lignes.push({
+            numeroLigne: lignes.length + 1,
+            produit: codeProduit,
+            quantite: item.quantite,
+            quantiteStock: item.quantiteStock,
+            stockage: current.magasin,
+            codeUf: current.uniteFonctionnel,
+          });
+        }
+      }
+
+      return {
+        ...current,
+        ligneEntree: lignes.map((ligne, i) => ({ ...ligne, numeroLigne: i + 1 })),
+      };
+    });
   }
 }
